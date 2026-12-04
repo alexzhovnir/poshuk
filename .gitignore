@@ -1,0 +1,10 @@
+.DS_Store
+*.kicad_prl
+*-backups/
+fp-info-cache
+*.FCBak
+*.dsn
+*.ses
+__pycache__/
+p43_check.txt
+cut.json

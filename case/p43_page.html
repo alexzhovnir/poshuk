@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пошук 4,3″</title>
+<link rel="icon" href="icon.svg">
+<meta name="description" content="Кишеньковий DOS-комп’ютер за мотивами київського Пошуку-1 1989 року: 3D-модель, кошторис, креслення.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500&display=swap">
+<style>
+/* Ліворуч модель, праворуч вкладки. */
+:root{color-scheme:light dark;--bg:light-dark(#f1eee5,#151514);--fg:light-dark(#1d1c19,#ecebe6);--mut:light-dark(#625e55,#a8a49a);--line:light-dark(#d8d3c5,#36342f);--card:light-dark(#fbfaf6,#1e1d1b);--stage:light-dark(#dcd7c9,#22211f);--acc:light-dark(#b23a30,#f08a7c);--accbg:light-dark(#f6ddd8,#41211d);--fd:'Space Grotesk',system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1{font:500 clamp(30px,4vw,40px)/1.05 var(--fd);margin:0;letter-spacing:-.02em}
+h2{font:500 22px/1.2 var(--fd);margin:0 0 12px}
+p{margin:0}
+a{color:var(--acc)}
+button{font:inherit;font-size:14px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 13px;min-height:40px;cursor:pointer}
+button:hover{border-color:var(--mut)}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--acc)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.wrap{max-width:1440px;margin:0 auto;padding:22px max(16px,2.5vw)}
+.bar,.bar nav{display:flex;align-items:center;gap:8px}
+.bar{justify-content:space-between;margin-bottom:26px}
+.bar button{min-height:44px}
+.bar nav a{display:flex;align-items:center;min-height:44px;padding-right:8px;font-size:14px;color:inherit}
+.logo{display:flex;align-items:center;min-height:44px;color:inherit}
+.logo svg{display:block;height:clamp(26px,18px + 2.2vw,44px);fill:currentColor}
+.top{display:flex;flex-wrap:wrap;gap:14px 32px;align-items:end;justify-content:space-between;margin-bottom:16px}
+.top p{color:var(--mut);margin-top:6px;max-width:60ch}
+.ver{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ver button{text-align:left;padding:9px 16px;line-height:1.25}
+.ver b{display:block;font:500 22px/1.2 var(--fd);white-space:nowrap}
+.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(330px,1fr);gap:18px;align-items:start}
+.left{position:sticky;top:12px;display:grid;gap:10px}
+.stage{position:relative;height:min(72vh,780px);min-height:420px;border-radius:14px;background:var(--stage);overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.views{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap}
+.load{position:absolute;inset:auto 0 45%;text-align:center;color:var(--mut)}
+.tip,.lab{position:absolute;left:0;top:0;pointer-events:none;background:var(--card);border-radius:8px;font-size:13px;line-height:1.3;white-space:nowrap}
+.tip{padding:6px 10px;border:1px solid var(--line)}
+.lab{padding:2px 7px}
+.ctl{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 18px;font-size:14px;color:var(--mut)}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1}
+.sum{font:500 48px/1 var(--fd);white-space:nowrap;letter-spacing:-.02em}
+.split{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:14px 0 8px;background:var(--line)}
+.split i{background:var(--acc)}
+.note{font-size:14px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{padding:7px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-weight:400}
+td+td,th+th{padding-left:12px}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.grp td{font-weight:600;padding-top:18px}
+.est{color:var(--mut)}
+.list{display:grid;gap:4px}
+.list button{display:flex;justify-content:space-between;gap:12px;text-align:left}
+.list span{color:var(--mut)}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;border-bottom:1px solid var(--line)}
+.low{display:grid;grid-template-columns:1.4fr 1fr;gap:20px 48px;margin-top:34px;padding-top:26px;border-top:1px solid var(--line)}
+.cmp td:nth-child(n+2),.cmp th{width:36%}
+.cmp th{font-weight:600}
+.low ul{margin:0;padding-left:20px}
+.low li{margin-bottom:8px}
+@media(max-width:860px){.layout,.low{grid-template-columns:minmax(0,1fr)}.left{position:static}.stage{height:62vh}.ver{width:100%}}
+@media(max-width:520px){.views{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.views button{flex:none}.ctl{gap:4px 12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="bar"><a class="logo" href="./"><svg viewBox="-1 0 338 59" role="img" aria-label="Пошук"><g transform="matrix(1 0 -.42 1 24 0)"><path transform="translate(0)" d="M0 36V0H46Q56 0 56 10V31Q56 36 51 36H31V13H25V36Z"/><path transform="translate(60.5)" d="M0 10Q0 0 10 0H46Q56 0 56 10V26Q56 36 46 36H10Q0 36 0 26ZM25 12V24H31V12Z"/><path transform="translate(121)" d="M0 0H20V23H25.5V0H44.5V23H50V0H70V36H10Q0 36 0 26Z"/><path transform="translate(195.5)" d="M0 0H25V14H31V0H56V26Q56 36 46 36H2V27H31V22H10Q0 22 0 12Z"/><path transform="translate(256)" d="M0 0H25V12H31V0H56V9L47 18L56 27V36H31V24H25V36H0Z"/><path d="M0 43H312V46H0ZM0 49.5H312V52.5H0ZM0 56H312V59H0Z"/></g></svg></a><nav><a href="https://github.com/alexzhovnir/poshuk">GitHub</a><button type="button" data-lang="uk" aria-label="Українська">UA</button><button type="button" data-lang="en" aria-label="English">EN</button></nav></div>
+<header class="top">
+  <div><h1>Пошук 4,3″</h1><p>Кишеньковий комп’ютер 110 × 153,5 × 13,1 мм. Екран, ігрові кнопки й клавіатура на 60 клавіш.</p></div>
+  <div class="ver" role="group" aria-label="Версія">
+    <button type="button" data-v="p4" aria-pressed="true">ESP32-P4<b id="t-p4"></b></button>
+    <button type="button" data-v="s3" aria-pressed="false">ESP32-S3<b id="t-s3"></b></button>
+  </div>
+</header>
+<main class="layout">
+  <section class="left" aria-label="3D-модель">
+    <div class="stage" id="stage">
+      <canvas id="gl" tabindex="0" aria-label="Модель пристрою. Тягни, щоб повернути. Натискай клавіші, щоб друкувати."></canvas>
+      <div class="views" role="group" aria-label="Вигляд">
+        <button type="button" data-view="front">Спереду</button><button type="button" data-view="back">Ззаду</button><button type="button" data-view="side">Збоку</button><button type="button" data-view="open">Розібрати</button><button type="button" data-view="board">Плата</button>
+      </div>
+      <p class="load" id="load">Завантажую модель…</p>
+      <div class="tip" id="tip" hidden></div>
+    </div>
+    <div class="ctl">
+      <label>Розсунути<input id="ex" type="range" min="0" max="100" value="0"></label>
+      <label>Прозорість<input id="op" type="range" min="0" max="90" value="0"></label>
+      <label>Розріз<input id="cut" type="range" min="0" max="100" value="0"></label>
+    </div>
+    <p class="note">Клавіші на моделі друкують на екрані. Спробуй <b>dir</b> і Enter. Це показ, а не емулятор.</p>
+  </section>
+  <section>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="bom" aria-selected="true">Кошторис</button><button type="button" role="tab" data-tab="parts" aria-selected="false">Деталі</button><button type="button" role="tab" data-tab="layers" aria-selected="false">Шари</button>
+    </div>
+    <div data-pane="bom">
+      <p class="sum" id="sum"></p>
+      <div class="split"><i id="bar"></i></div>
+      <p class="note" id="sumn"></p>
+      <table><tbody id="bom"></tbody></table>
+      <p class="note" style="margin-top:14px">Ціни на 04.12.2026, курс ЄЦБ 1,0801 $ за €. Це покупка на один пристрій: дрібниці продають пачками, тому частина деталей залишиться. ПДВ і митний збір на посилки з Китаю не пораховано.</p>
+    </div>
+    <div data-pane="parts" hidden><div class="list" id="parts"></div></div>
+    <div data-pane="layers" hidden id="layers"></div>
+  </section>
+</main>
+<section class="low">
+  <div><h2>Що змінилося на платі</h2><ul>
+    <li>P4: один розширювач виводів замість трьох. Модулі ззаду під’єднано прямо до процесора, 12 швидких виводів.</li>
+    <li>S3: два розширювачі замість трьох. Ті самі 12 виводів для модулів є, але вони повільні.</li>
+    <li>Корпус, екран, кнопки й гнізда модулів в обох плат однакові.</li>
+    <li>Процесор і USB-C стоять по центру. Картка й вимикач праворуч на боці.</li>
+    <li>Акумулятор під’єднується роз’ємом MX1.25. Поруч є запасні площадки для паяння.</li>
+    <li>Кнопки BOOT і RESET натискаються ззаду через отвори 4,6 мм.</li>
+  </ul></div>
+  <div><h2>Що ще не готово</h2><ul>
+    <li>Струм і напругу підсвітки екрана продавець не вказав.</li>
+    <li>Корпус ще не друкували, прошивки для цих плат немає.</li>
+  </ul></div>
+</section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+<script type="text/plain" id="mesh">@@MESH@@</script>
+<script>
+{
+const D=/*DATA*/null,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const IMG={p4:{top:"@@P4_TOP@@",bottom:"@@P4_BOTTOM@@"},s3:{top:"@@S3_TOP@@",bottom:"@@S3_BOTTOM@@"}};
+// текст сторінки українською; англійською, якщо адреса закінчується на #en
+const EN={"Резистор":"Resistor","Конденсатор":"Capacitor","Діод":"Diode","Транзистор":"Transistor","шт.":"pcs","Перевірені ціни":"Checked prices","Моя оцінка":"My estimate","такі рядки сірі":"these rows are grey","Модель не завантажилася":"The model did not load","Ціни на 04.12.2026, курс ЄЦБ 1,0801 $ за €. Це покупка на один пристрій: дрібниці продають пачками, тому частина деталей залишиться. ПДВ і митний збір на посилки з Китаю не пораховано.":"Prices as of 4 December 2026, ECB rate $1.0801 per €. This is the cost of one device: small parts come in packs, so some will be left over. VAT and customs fees on parcels from China are not included.","P4: один розширювач виводів замість трьох. Модулі ззаду під’єднано прямо до процесора, 12 швидких виводів.":"P4: one pin expander instead of three. The modules on the back connect straight to the processor, 12 fast pins.","Кишеньковий комп’ютер 110 × 153,5 × 13,1 мм. Екран, ігрові кнопки й клавіатура на 60 клавіш.":"A pocket computer, 110 × 153.5 × 13.1 mm. Screen, game buttons and a 60-key keyboard.","S3: два розширювачі замість трьох. Ті самі 12 виводів для модулів є, але вони повільні.":"S3: two expanders instead of three. The same 12 module pins are there, but they are slow.","Акумулятор під’єднується роз’ємом MX1.25. Поруч є запасні площадки для паяння.":"The battery plugs into an MX1.25 connector. There are spare solder pads next to it.","Модель пристрою. Тягни, щоб повернути. Натискай клавіші, щоб друкувати.":"Device model. Drag to turn it. Press the keys to type.","Процесор і USB-C стоять по центру. Картка й вимикач праворуч на боці.":"The processor and USB-C are in the centre. The card and power switch are on the right side.","Корпус, екран, кнопки й гнізда модулів в обох плат однакові.":"The case, screen, buttons and module sockets are the same for both boards.","Кнопки BOOT і RESET натискаються ззаду через отвори 4,6 мм.":"BOOT and RESET are pressed from the back through 4.6 mm holes.","Струм і напругу підсвітки екрана продавець не вказав.":"The seller does not list the backlight current and voltage.","Корпус ще не друкували, прошивки для цих плат немає.":"The case has not been printed yet, and there is no firmware for these boards.","Клавіші на моделі друкують на екрані. Спробуй":"The keys on the model type on the screen. Try","Процесор ESP32-P4 + Wi-Fi ESP32-C6":"ESP32-P4 processor + ESP32-C6 Wi-Fi","і Enter. Це показ, а не емулятор.":"and Enter. This is a demo, not an emulator.","Акумулятор 604050, 1500 мА·год":"Battery 604050, 1500 mAh","Запасні площадки акумулятора":"Spare battery pads","Розширювач: клавіатура":"Expander: keyboard","Що змінилося на платі":"What changed on the board","Задня половина корпусу":"Back half of the case","Розширювач: модулі":"Expander: modules","Роз’єм акумулятора":"Battery connector","Екран 4,3″ 800×480":"4.3″ screen, 800×480","Плата 99,9 × 98,7 мм":"Board, 99.9 × 98.7 mm","Дросель підсвітки":"Backlight inductor","Гнучка антена Wi-Fi":"Flexible Wi-Fi antenna","Процесор ESP32-S3":"ESP32-S3 processor","Підсвітка екрана":"Screen backlight","Що ще не готово":"Not ready yet","Модуль розширення":"Expansion module","Задня половина":"Back half","Кнопка TS-1187A":"TS-1187A button","Завантажую модель…":"Loading the model…","Заряджання TP4056":"Charger TP4056","Дросель 3,3 В":"3.3 V inductor","Запобіжник":"Fuse","Роз’єм антени":"Antenna connector","Контакти модуля":"Module contacts","Живлення 3,3 В":"3.3 V supply","Роз’єм екрана":"Screen connector","Картка microSD":"microSD card","Гніздо модуля":"Module socket","Прозорість":"Transparency","Кнопки L і R":"L and R buttons","Кнопка RESET":"RESET button","Світло заряджання":"Charging light","Дріт антени":"Antenna wire","Акумулятор":"Battery","Вимикач":"Power switch","Кнопка BOOT":"BOOT button","16 МБ / 32 МБ":"16 MB / 32 MB","Шлейф екрана":"Screen cable","16 МБ / 8 МБ":"16 MB / 8 MB","3D-модель":"3D model","Розібрати":"Take apart","Процесор":"Processor","Пошук 4,3″":"Poshuk 4.3″","Розсунути":"Spread","Кнопка L":"L button","Кнопка R":"R button","Спереду":"Front","Клавіші":"Keys","Пищалка":"Buzzer","Версія":"Version","Розріз":"Section","Деталі":"Parts","Кришка":"Lid","Ззаду":"Back","Збоку":"Side","Плата":"Board","Кошторис":"Cost","Екран":"Screen","Ніжка":"Foot","Шари":"Layers","Вигляд":"View","Акумулятор 604050, 1500 мА·год, із захистом, з доставкою":"Battery 604050, 1500 mAh, protected, with shipping","Процесор Guition JC-ESP32P4-M3-C6":"Guition JC-ESP32P4-M3-C6 processor","Процесор ESP32-S3-WROOM-1U-N16R8":"ESP32-S3-WROOM-1U-N16R8 processor","Дроселі, SS16, MMBT3904, світлодіод":"Inductors, SS16, MMBT3904, LED","Гніздо модуля FG-PM2.54-2-10P-H5.0":"Module socket FG-PM2.54-2-10P-H5.0","Резистори, 10 номіналів по 100 шт.":"Resistors, 10 values, 100 each","Екран 4,3″ 800×480 з доставкою":"4.3″ screen, 800×480, with shipping","Роз’єм екрана AFC07-S40ECA-00":"Screen connector AFC07-S40ECA-00","Живлення 3,3 В TLV62569DBVR":"3.3 V supply TLV62569DBVR","Роз’єм акумулятора MX1.25":"Battery connector MX1.25","Доставка деталей і плат":"Shipping of parts and boards","Пластик і гвинти M2 × 10":"Plastic and M2 × 10 screws","Друкована плата, JLCPCB":"Circuit board, JLCPCB","Підсвітка TPS61165DBVR":"Backlight driver TPS61165DBVR","Решта конденсаторів":"Other capacitors","Екран, батарея, плата":"Screen, battery, board","Розширювач XL9555D":"XL9555D expander","Доставка й решта":"Shipping and the rest","Вимикач MSK12C02":"Power switch MSK12C02","Запобіжник 0,5 А":"0.5 A fuse","Гніздо картки TF-01A":"Card socket TF-01A","Транзистор AO3401A":"AO3401A transistor","Запобіжник 1 А":"1 A fuse","Конденсатор 10 мкФ":"10 µF capacitor","Пищалка MLT-8530":"Buzzer MLT-8530","Діод 1N4148W":"1N4148W diode","Дрібні деталі":"Small parts","Діод SS34":"SS34 diode"};
+const en=location.hash==='#en',t=x=>en&&EN[x]||x;
+document.documentElement.lang=en?'en':'uk';
+if(en){document.title=t(document.title);
+  const w=document.createTreeWalker(document.body,4,n=>n.parentNode.tagName==='SCRIPT'?2:1);while(w.nextNode()){const n=w.currentNode,k=n.data.trim();if(EN[k])n.data=n.data.replace(k,EN[k]);}
+  $$('[aria-label]').forEach(e=>e.setAttribute('aria-label',t(e.getAttribute('aria-label'))));}
+$$('[data-lang]').forEach(b=>{b.setAttribute('aria-pressed',(b.dataset.lang==='en')===en);b.onclick=()=>{location.hash=b.dataset.lang==='en'?'en':'';location.reload();};});
+let ver='p4';
+const ru=(n,d=2)=>n.toFixed(d).replace('.',en?'.':',');
+// ---------- кошторис ----------
+const eur=r=>r[4]==='USD'?r[3]/D.bom.usd_per_eur:r[3];
+const rowsOf=v=>D.bom.rows.filter(r=>!r[7]||r[7]===v);
+const total=(v,c)=>rowsOf(v).filter(r=>c===undefined||r[6]===c).reduce((s,r)=>s+eur(r),0);
+const link=u=>u.startsWith('lcsc:')?'https://www.lcsc.com/product-detail/'+u.slice(5)+'.html':u;
+function bom(){
+  for(const v of['p4','s3'])$('#t-'+v).textContent='≈ '+Math.round(total(v))+' €';
+  $('#sum').textContent='≈ '+Math.round(total(ver))+' €';
+  $('#bar').style.width=100*total(ver,1)/total(ver)+'%';
+  $('#sumn').textContent=`${t('Перевірені ціни')}: ${Math.round(total(ver,1))} €. ${t('Моя оцінка')}: ${Math.round(total(ver,0))} €, ${t('такі рядки сірі')}.`;
+  let g='',h='';
+  for(const r of rowsOf(ver)){
+    if(r[8]!==g){g=r[8];const s=rowsOf(ver).filter(q=>q[8]===g).reduce((a,q)=>a+eur(q),0);h+=`<tr class="grp"><td>${t(g)}</td><td></td><td class="num">${ru(s)} €</td></tr>`;}
+    h+=`<tr class="${r[6]?'':'est'}"><td>${r[5]?`<a href="${link(r[5])}">${t(r[0])}</a>`:t(r[0])}</td><td class="num">${r[2]?r[2]+' '+t('шт.'):''}</td><td class="num">${ru(eur(r))} €</td></tr>`;
+  }
+  $('#bom').innerHTML=h;
+}
+bom();
+$$('[data-v]').forEach(b=>b.onclick=()=>{ver=b.dataset.v;$$('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));bom();window.p43&&window.p43.ver();});
+$$('[data-tab]').forEach(b=>b.onclick=()=>{$$('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));$$('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab);});
+
+// ---------- 3D ----------
+async function start(){
+const bin=atob($('#mesh').textContent.trim()),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+const buf=await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+const T=THREE,stage=$('#stage'),cv=$('#gl');
+const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.9;R.localClippingEnabled=true;R.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(28,1,20,3000);cam.up.set(0,0,1);
+scene.environment=new T.PMREMGenerator(R).fromScene(new T.RoomEnvironment(),.04).texture;
+const sun=new T.DirectionalLight(0xfff4e6,.8);sun.position.set(-150,-60,320);scene.add(sun);
+const low=new T.DirectionalLight(0xe8eeff,.55);low.position.set(150,80,-320);scene.add(low);
+const root=new T.Group();root.position.set(-55,-76.75,-6.5);scene.add(root);
+const oc=new T.OrbitControls(cam,cv);oc.enablePan=false;oc.minDistance=120;oc.maxDistance=900;
+const clip=new T.Plane(new T.Vector3(-1,0,0),999);
+const col=h=>new T.Color(h).convertSRGBToLinear();
+const mat=(h,rough=.6,o={})=>new T.MeshStandardMaterial({color:col(h),roughness:rough,metalness:0,side:T.DoubleSide,clippingPlanes:[clip],envMapIntensity:.62,...o});
+const G={};
+function geom(n){
+  if(G[n])return G[n];
+  let[o,v,i,c]=D.geo[n];const g=new T.BufferGeometry(),pad=x=>x+(-x&3);
+  const p=new Float32Array(new Int16Array(buf,o,v*3)).map(x=>x/200);o=pad(o+v*6);
+  g.setAttribute('position',new T.BufferAttribute(p,3));
+  g.setAttribute('normal',new T.BufferAttribute(new Int8Array(buf,o,v*3),3,true));o=pad(o+v*3);
+  if(c){g.setAttribute('color',new T.BufferAttribute(new Uint8Array(buf,o,v*3),3,true));o=pad(o+v*3);}
+  g.setIndex(new T.BufferAttribute(new Uint32Array(buf,o,i),1));
+  return G[n]=g;
+}
+// шари: [назва, зсув під час розбирання]
+const L={};
+for(const[k,n,dz]of[['mod','Модуль розширення',-45],['back','Задня половина',0],['bat','Акумулятор',14],['pcb','Плата',78],['scr','Екран',112],['keys','Клавіші',124],['lid','Кришка',156]]){const g=new T.Group();g.userData={n:t(n),dz};root.add(g);L[k]=g;}
+L.mod.visible=false;
+const only={p4:[],s3:[]};let mk=null; // деталі, які є лише на одній із плат
+const put=(l,g,m,name,x)=>{const o=new T.Mesh(g,m);o.userData.name=t(name);if(mk)only[mk].push(o);L[l].add(o);if(x)x(o);return o;};
+const shell=mat(0xd3cbb6,.62),lid=mat(0xe4dccb,.62),dark=mat(0x565a62,.55),black=mat(0x1b1b1d,.5),metal=mat(0xc9ccd2,.3,{metalness:.85}),gold=mat(0xe0b551,.3,{metalness:.9});
+put('back',geom('Bottom'),shell,'Задня половина корпусу');put('back',geom('LR'),dark,'Кнопки L і R');put('back',geom('Feet'),black,'Ніжка');
+put('lid',geom('Top'),lid,'Кришка');
+const caps=[put('keys',geom('Caps'),mat(0xf6f2e8,.55),'Клавіші'),put('keys',geom('CapsDark'),dark,'Клавіші'),put('keys',geom('CapsRed'),mat(0xc1443a,.5),'A, B, X, Y')];
+for(const[n,h]of[['LegD',0x1b1b1f],['LegR',0xb5352b],['LegW',0xffffff]])put('keys',geom(n),new T.MeshBasicMaterial({color:h,clippingPlanes:[clip],side:T.DoubleSide}),'');
+put('bat',geom('Battery'),mat(0x3f78b5,.45),'Акумулятор 604050, 1500 мА·год');
+put('scr',geom('Screen'),black,'Екран 4,3″ 800×480');put('scr',geom('Cable'),mat(0xc78327,.5),'Шлейф екрана');
+put('mod',geom('Module'),mat(0x40806f,.6),'Модуль розширення');put('mod',geom('Pins'),gold,'Контакти модуля');
+put('pcb',geom('Switches'),metal,'Кнопка TS-1187A');
+// плата з малюнком доріжок
+const load=u=>{const t=new T.TextureLoader().load(u,()=>draw());t.encoding=T.sRGBEncoding;t.anisotropy=8;return t;};
+const X0=5.9,Y0=2.3,BW=99.9,BH=98.7;
+const slab=(w,h,d,m,x,y,z,l,n)=>put(l,new T.BoxGeometry(w,h,d),m,n,o=>o.position.set(x,y,z));
+slab(BW,BH,1.5,mat(0x24402f,.6),X0+BW/2,Y0+BH/2,5.8,'pcb','Плата 99,9 × 98,7 мм');
+for(const v of['p4','s3']){mk=v;for(const s of['top','bottom'])put('pcb',new T.PlaneGeometry(BW,BH),mat(0xffffff,.55,{map:load(IMG[v][s]),side:T.FrontSide}),'Плата 99,9 × 98,7 мм',o=>{o.position.set(X0+BW/2,Y0+BH/2,s==='top'?6.6:5);if(s==='bottom')o.rotation.y=Math.PI;});}
+mk=null;
+const NAME={U1:'Процесор',U2:'Заряджання TP4056',U3:'Живлення 3,3 В',U4:'Підсвітка екрана',U5:'Розширювач: клавіатура',U6:'Розширювач: модулі',J4:'Роз’єм акумулятора',J1:'Роз’єм екрана',J2:'Картка microSD',J3:'USB-C',BZ1:'Пищалка',S1:'Вимикач',S2:'Кнопка BOOT',S3:'Кнопка RESET',SW71:'Кнопка L',SW72:'Кнопка R',X1:'Гніздо модуля',X2:'Гніздо модуля',BT1:'Запасні площадки акумулятора',LED1:'Світло заряджання',L1:'Дросель 3,3 В',L2:'Дросель підсвітки',F1:'Запобіжник',F2:'Запобіжник'};
+for(const k in NAME)NAME[k]=t(NAME[k]);
+const nameOf=r=>NAME[r]||(t({R:'Резистор',C:'Конденсатор',D:'Діод',Q:'Транзистор'}[r[0]]||'')+' '+r).trim();
+const chip=mat(0xffffff,.45,{vertexColors:true});
+for(mk of['p4','s3']){const byRef={};
+for(const[r,g,m]of D.brd[mk].inst){const o=put('pcb',geom(g),chip,nameOf(r));o.matrixAutoUpdate=false;o.matrix.fromArray(m);/* KiCad draws an 8.5 mm socket, ours is 5 mm: squash it about the board underside, Z = 5 */if(r==='X1'||r==='X2')o.matrix.premultiply(new T.Matrix4().set(1,0,0,0,0,1,0,0,0,0,.5827,2.0865,0,0,0,1));byRef[r]=o;}
+for(const[r,[a,b,c,d]]of D.brd[mk].parts)if(!byRef[r]&&r!=='BT1'&&r!=='U1'&&r[0]!=='T'){
+  const x=(a+c)/2,y=(b+d)/2,h={BZ1:3,J3:3.2,S1:1.4,U2:1.6}[r]||1.2,bt=r[0]==='S'&&r!=='S1',w=bt?5.1:r==='BZ1'?8.5:r==='U2'?3.9:c-a-(r==='S1'?1.7:.4),k=bt?5.1:r==='BZ1'?8.5:r==='U2'?4.9:d-b-.4;
+  byRef[r]=slab(w,k,h,r==='J3'||bt||r==='S1'?metal:black,x-(r==='S1'?.65:0),y,5-h/2,'pcb',nameOf(r));
+  if(bt||r==='BZ1')put('pcb',new T.CylinderGeometry(bt?1.5:1.2,bt?1.5:1.2,.3,24),bt?black:metal,nameOf(r),o=>{o.rotation.x=Math.PI/2;o.position.set(x,y,5-h-.1);});
+  if(r==='S1')slab(1.6,1.4,.9,black,c-.8,y-1,4.3,'pcb',nameOf(r));
+}}
+mk=null;
+const word=(lines,w,h,x,y,z)=>{const c=document.createElement('canvas');c.width=512;c.height=512*h/w;const g=c.getContext('2d');g.fillStyle='#33363b';g.textAlign='center';lines.forEach((q,i)=>{g.font=`600 ${i?44:74}px Inter,sans-serif`;g.fillText(t(q),256,c.height/2+i*70-10);});const tx=new T.CanvasTexture(c);tx.encoding=T.sRGBEncoding;return put('pcb',new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx,transparent:true,clippingPlanes:[clip]}),'',o=>{o.rotation.y=Math.PI;o.position.set(x,y,z);});};
+slab(.3,25,9,mat(0x2a2a2c,.5),2.1,32.5,6.5,'pcb','Гнучка антена Wi-Fi');
+const wire=q=>put('pcb',new T.TubeGeometry(new T.CatmullRomCurve3(q.map(a=>new T.Vector3(...a))),80,.55,10),black,'Дріт антени');
+{ mk='p4'; // модуль P4: 27 × 27 × 3,4 мм, знизу він дзеркальний: роз’єм антени праворуч угорі
+  const cx=55,cy=46,n='Процесор ESP32-P4 + Wi-Fi ESP32-C6';
+  slab(26.6,26.6,.8,black,cx,cy,4.6,'pcb',n);slab(24.6,18.6,2.5,metal,cx,cy-3,2.95,'pcb',n);slab(18.6,6.1,2.5,metal,cx-3,cy+9.3,2.95,'pcb',n);
+  for(let i=0;i<20;i++)for(const s of[-1,1]){const q=-12.07+i*1.27;slab(.7,.9,.86,gold,cx+q,cy+s*13.1,4.6,'pcb',n);slab(.9,.7,.86,gold,cx+s*13.1,cy+q,4.6,'pcb',n);}
+  put('pcb',new T.CylinderGeometry(1,1,1.2,24),gold,'Роз’єм антени',o=>{o.rotation.x=Math.PI/2;o.position.set(cx+9.7,cy+9.8,3.6);});
+  wire([[64.7,55.8,2.9],[64,60.5,2.5],[58,61.6,2.6],[42,61.6,2.6],[37.8,58.5,2.6],[32,52,2.6],[26,38,2.6],[10,35.2,2.8],[2.5,35,4]]);
+  word(['ESP32-P4','16 МБ / 32 МБ'],18,14,cx,cy-2.5,1.66);
+}
+{ mk='s3'; // ESP32-S3-WROOM-1U: 18 × 19,2 × 3,2 мм, роз’єм антени біля нижнього краю
+  const cx=55,cy=46,n='Процесор ESP32-S3';
+  slab(18,19.2,.8,black,cx,cy,4.6,'pcb',n);slab(16.6,12.4,2.4,metal,cx,cy+2.8,3,'pcb',n);
+  for(let i=0;i<14;i++)for(const s of[-1,1])slab(.9,.8,.86,gold,cx+s*8.75,cy-8.41+i*1.27,4.6,'pcb',n);
+  for(let i=0;i<12;i++)slab(.8,.9,.86,gold,cx-6.99+i*1.27,cy+9.35,4.6,'pcb',n);
+  put('pcb',new T.CylinderGeometry(1,1,1.2,24),gold,'Роз’єм антени',o=>{o.rotation.x=Math.PI/2;o.position.set(cx+6,cy-7.1,3.6);});
+  wire([[61,38.9,2.9],[59,33.5,2.6],[52,31,2.6],[38,30.5,2.6],[25,33,2.6],[10,35.2,2.8],[2.5,35,4]]);
+  word(['ESP32-S3','16 МБ / 8 МБ'],14,11,cx,cy+2.2,1.75);
+}
+mk=null;
+// ---------- екран ----------
+const sc=document.createElement('canvas');sc.width=1600;sc.height=907;const sg=sc.getContext('2d'),st=new T.CanvasTexture(sc);st.encoding=T.sRGBEncoding;st.anisotropy=8;
+put('scr',new T.PlaneGeometry(95.04,53.86),new T.MeshBasicMaterial({map:st,toneMapped:false,clippingPlanes:[clip]}),'Екран 4,3″ 800×480',o=>o.position.set(7.45+47.52,91.55+26.93,12.19));
+let lines=['ПОШУК    640K    MS-DOS',''],cur='',ukr=false;
+const UA=Object.fromEntries([..."QWERTYUIOP[]ASDFGHJKL;'ZXCVBNM,.`\\"].map((c,i)=>[c,'йцукенгшщзхїфівапролджєячсмитьбю\'ґ'[i]]));
+function tube(){sg.fillStyle='#06101f';sg.fillRect(0,0,1600,907);sg.font='600 56px ui-monospace,Menlo,monospace';sg.fillStyle='#bff0cc';lines=lines.slice(-11);[...lines,'C:\\>'+cur+'_'].forEach((l,i)=>sg.fillText(l,50,84+i*69));st.needsUpdate=true;draw();}
+function type(k){
+  if(k==='Enter'){const c=cur.trim().toLowerCase();lines.push('C:\\>'+cur);cur='';
+    if(c==='cls')lines=[];else if(c==='dir')lines.push('SHELL    COM     TERM     COM','EDIT     COM     CHAT     COM','');
+    else if(c==='ver')lines.push(ver==='p4'?'ESP32-P4, 32 MB':'ESP32-S3, 8 MB','');else if(c)lines.push('Bad command or file name','');}
+  else if(k==='Backspace')cur=cur.slice(0,-1);else if(k.length===1&&cur.length<40)cur+=k;
+  tube();
+}
+cv.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(e.key.length===1||e.key==='Enter'||e.key==='Backspace'){e.preventDefault();type(e.key);}});
+// ---------- кадр, вигляди, підписи ----------
+const labels=['U5','U6','J4','J2','J3','BZ1','SW71','SW72','X1','X2','S1','U2'].map(r=>{const e=document.createElement('div');e.className='lab';e.hidden=true;stage.append(e);return[r,e];});
+let board=false,req=0,W=1,H=1;
+const v3=new T.Vector3(),ray=new T.Raycaster();
+function draw(){if(!req)req=requestAnimationFrame(frame);}
+function frame(){
+  req=0;R.render(scene,cam);
+  const under=cam.position.z<0;
+  for(const[r,e]of labels){
+    const pt=D.brd[ver].parts.find(p=>p[0]===r);e.hidden=!(board&&under&&pt);if(e.hidden)continue;
+    const[a,b,c,d]=pt[1];v3.set((a+c)/2,(b+d)/2,2+L.pcb.position.z);root.localToWorld(v3);v3.project(cam);
+    e.textContent=NAME[r].replace(/^.*: |^Кнопка |^Картка | TP4056$/g,'');
+    const hw=e.offsetWidth/2+4;e.style.transform=`translate(${Math.max(hw,Math.min(W-hw,(v3.x+1)/2*W))}px,${(1-v3.y)/2*H}px) translate(-50%,-50%)`;
+  }
+}
+function size(){W=stage.clientWidth;H=stage.clientHeight;R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();draw();}
+function explode(){const k=$('#ex').value/100;for(const g of Object.values(L))g.position.z=g.userData.dz*k;root.position.z=-6.5-76*k;draw();}
+function look(x,y,z,span){const t=Math.tan(cam.fov*Math.PI/360),d=span/2/t/Math.min(1,cam.aspect*1.22);cam.position.set(x,y,z).normalize().multiplyScalar(d);oc.target.set(0,0,0);oc.update();draw();}
+function vis(o){for(const k in L)L[k].visible=o?o.includes(k):k!=='mod';$$('#layers input').forEach(i=>i.checked=L[i.dataset.l].visible);}
+function view(n){
+  board=n==='board';$('#ex').value=n==='open'?100:0;explode();vis(board?['pcb']:null);root.position.y=board?-51.6:-76.75;
+  if(board){root.position.z=-5;}
+  ({front:()=>look(-.09,-.62,1,172),back:()=>look(-.08,.35,-1,200),side:()=>look(1,-.22,.12,195),open:()=>look(-.75,-1,.8,290),board:()=>look(0,.02,-1,118)})[n]();
+}
+$$('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));
+$('#ex').oninput=explode;
+$('#op').oninput=e=>{const o=1-e.target.value/100;for(const m of[shell,lid]){m.transparent=o<1;m.opacity=o;m.depthWrite=o===1;m.needsUpdate=true;}draw();};
+$('#cut').oninput=e=>{clip.constant=+e.target.value?55-1.1*e.target.value:999;draw();};
+$('#layers').innerHTML=Object.entries(L).map(([k,g])=>`<label class="chk"><input type="checkbox" data-l="${k}" ${g.visible?'checked':''}>${g.userData.n}</label>`).join('');
+$('#layers').onchange=e=>{L[e.target.dataset.l].visible=e.target.checked;draw();};
+// ---------- деталі ----------
+let mark=null;
+function list(){
+  $('#parts').innerHTML=['U1','J1','U5','U6','J4','J2','J3','U2','U3','U4','BZ1','S1','SW71','SW72','X1','X2','S2','S3'].filter(r=>r!=='U6'||ver==='s3').map(r=>`<button type="button" data-r="${r}">${NAME[r]}<span>${r}</span></button>`).join('');
+}
+const ring=new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({color:0xff4b3a,transparent:true,opacity:.4,depthTest:false}));ring.visible=false;L.pcb.add(ring);
+$('#parts').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=b.dataset.r,p=D.brd[ver].parts.find(q=>q[0]===r);view('board');
+  const[a,q,c,d]=p?p[1]:[17.8,93.7,44,100.2];
+  ring.position.set((a+c)/2,(q+d)/2,p?3.4:7.6);ring.scale.set(c-a+1,d-q+1,4);ring.visible=true;if(!p)look(0,-.02,1,128);clearTimeout(mark);mark=setTimeout(()=>{ring.visible=false;draw();},2500);draw();if(innerWidth<860)stage.scrollIntoView({block:'nearest'});};
+function hit(e){const b=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-(e.clientY-b.top)/b.height*2},cam);
+  const all=[];for(const g of Object.values(L))if(g.visible)for(const o of g.children)if(o.visible&&o!==ring)all.push(o);
+  return ray.intersectObjects(all).find(h=>clip.distanceToPoint(h.point)>=0&&!(h.object.material.opacity<.6));}
+const tip=$('#tip');let down=null;
+cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];tip.hidden=true;});
+cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')return;const h=hit(e),n=h&&h.object.userData.name;tip.hidden=!n;if(!n)return;tip.textContent=n;const b=stage.getBoundingClientRect();tip.style.transform=`translate(${Math.min(e.clientX-b.left+14,W-tip.offsetWidth-8)}px,${Math.min(e.clientY-b.top+14,H-36)}px)`;});
+cv.addEventListener('pointerleave',()=>tip.hidden=true);
+cv.addEventListener('pointerup',e=>{
+  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const h=hit(e);if(!h)return;
+  if(L.keys.children.includes(h.object)){const p=L.keys.worldToLocal(h.point.clone());if(p.y>51)return;
+    const k=D.keys.reduce((m,q)=>{const d=Math.hypot(q[1]-p.x,q[2]-p.y);return d<m[0]?[d,q[0]]:m;},[99])[1];
+    if(/SPACE/.test(k))type(' ');else if(/^ENT/i.test(k)||k==='↵')type('Enter');else if(/^(BKSP|BS|BACK|⌫|←)/i.test(k))type('Backspace');
+    else if(/UKR|CAPS/i.test(k))ukr=!ukr;else if(k.length===1)type(ukr&&UA[k]?UA[k]:k.toLowerCase());}
+});
+oc.addEventListener('change',draw);
+new ResizeObserver(size).observe(stage);
+const setVer=()=>{for(const v in only)only[v].forEach(o=>o.visible=v===ver);NAME.U1=t('Процесор')+(ver==='p4'?' ESP32-P4':' ESP32-S3');list();draw();};
+size();setVer();tube();view('front');$('#load').remove();
+window.p43={view,type,look,ver:setVer};
+}
+start().catch(e=>{$('#load').textContent=t('Модель не завантажилася')+': '+e.message;});
+}
+</script>
+</body>
+</html>
