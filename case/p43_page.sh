@@ -1,5 +1,5 @@
 #!/bin/sh
-# Збирає ../docs/index.html. Потрібні FreeCAD, KiCad, python3 з numpy і Pillow. Шлях до програм: APPS=/Applications
+# Збирає ../docs/3d/index.html. Потрібні FreeCAD, KiCad, python3 з numpy і Pillow. Шлях до програм: APPS=/Applications
 set -e
 cd "$(dirname "$0")"
 A=${APPS:-/Volumes/FHQM/Applications}

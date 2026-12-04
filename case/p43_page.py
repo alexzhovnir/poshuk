@@ -1,4 +1,4 @@
-# Збирає сторінку ../docs/index.html з p43_page.html, сіток корпусу, деталей плати, кошторису й зображень плати.
+# Збирає сторінку ../docs/3d/index.html з p43_page.html, сіток корпусу, деталей плати, кошторису й зображень плати.
 # Запуск: P5_TMP=<тека з mesh_*.json і для кожної плати p4_, s3_: parts.glb, top.jpg, bottom.jpg> python3 p43_page.py   (як їх отримати: p43_page.sh)
 import base64
 import csv
@@ -27,7 +27,7 @@ def add(name, p, n, c, f):
 
 
 # ---------- корпус: гострі ребра гострі, заокруглення гладкі ----------
-for n in ("Bottom", "Top", "Caps", "CapsDark", "CapsRed", "LR", "LegD", "LegR", "LegW", "Switches", "Screen", "Cable", "Battery", "Feet", "Module", "Pins"):
+for n in ("Bottom", "Top", "Caps", "CapsDark", "CapsRed", "LR", "LegD", "LegR", "LegW", "Switches", "Screen", "Cable", "Battery", "Feet", "Module", "Pins", "Badge", "LegL"):
     p, f = load(T + "/mesh_%s.json" % n)
     p, f = np.array(p, float), np.array(f, int)
     w = np.cross(p[f[:, 1]] - p[f[:, 0]], p[f[:, 2]] - p[f[:, 0]])
@@ -121,5 +121,5 @@ page = open(H + "/p43_page.html", encoding="utf8").read()
 page = page.replace("/*DATA*/null", json.dumps(data, ensure_ascii=False, separators=(",", ":"))).replace("@@MESH@@", b64(gzip.compress(bytes(blob), 9)))
 for s in ("p4_top", "p4_bottom", "s3_top", "s3_bottom"):
     page = page.replace("@@%s@@" % s.upper(), "data:image/jpeg;base64," + b64(open(T + "/%s.jpg" % s, "rb").read()))
-open(R + "/docs/index.html", "w", encoding="utf8").write(page)
+open(R + "/docs/3d/index.html", "w", encoding="utf8").write(page)
 print("index.html %.1f МБ, сітка %.1f МБ, деталей %d" % (len(page) / 1e6, len(blob) / 1e6, sum(len(v["inst"]) for v in brd.values())))

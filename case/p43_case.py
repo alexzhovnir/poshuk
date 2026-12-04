@@ -5,6 +5,7 @@
 import csv
 import json
 import os
+import re
 import FreeCAD as App
 import Part
 
@@ -178,7 +179,7 @@ for r in rows:
     z = CAPT + 0.03
     if special:
         for i, s in enumerate(n.split("/")):
-            lgw.append(text(s, 1.55 if len(s) > 3 else 1.9, cx, cy + (0 if "/" not in n else 1.2 - 2.4 * i), z))
+            lgw.append(text(s, 1.9 if len(s) < 4 else 1.55 if len(s) < 5 else 1.3, cx, cy + (0 if "/" not in n else 1.2 - 2.4 * i), z))
     elif n in RU:
         lgd.append(text(n, 2.5, cx - 1.5, cy + 1.5, z))
         lgr.append(text(RU[n], 2.5, cx + 1.4, cy - 1.6, z))
@@ -196,7 +197,47 @@ for n, x, y in (("X", 90, 73.6), ("B", 90, 60.4), ("Y", 82, 67), ("A", 98, 67)):
 for n, x in (("SELECT", 47.5), ("START", 62.5)):
     key(lambda z0, z1, g: rbox(x - 4.5 - g, 67 - 2.2 - g, x + 4.5 + g, 67 + 2.2 + g, z0, z1, 2.0),
         lambda z0, z1: rbox(x - 5, 64.3, x + 5, 69.7, z0, z1, 2.0), [(x, 67)], dark)
-    lgw.append(text(n, 1.6, x, 67, CAPT + 0.03))
+    lgw.append(text(n, 1.4, x, 67, CAPT + 0.03))
+
+# ---------------- табличка з логотипом: окрема деталь 0.4 мм, клеїться в заглиблення кришки ----------------
+LOGO = [(0, "M0 36V0H46Q56 0 56 10V31Q56 36 51 36H31V13H25V36Z"), (60.5, "M0 10Q0 0 10 0H46Q56 0 56 10V26Q56 36 46 36H10Q0 36 0 26ZM25 12V24H31V12Z"),
+        (121, "M0 0H20V23H25.5V0H44.5V23H50V0H70V36H10Q0 36 0 26Z"), (195.5, "M0 0H25V14H31V0H56V26Q56 36 46 36H2V27H31V22H10Q0 22 0 12Z"),
+        (256, "M0 0H25V12H31V0H56V9L47 18L56 27V36H31V24H25V36H0Z"), (0, "M0 43H312V46H0ZM0 49.5H312V52.5H0ZM0 56H312V59H0Z")]
+LX, LY, LW, LH = AX - 0.6, 80.7, 33.0, 7.2
+top = top.cut(rbox(LX - 0.1, LY - 0.1, LX + LW + 0.1, LY + LH + 0.1, H - 0.3, H + 1, 1.1))
+badge = rbox(LX, LY, LX + LW, LY + LH, H - 0.3, H + 0.1, 1.0)
+
+
+def logo(k, z):
+    """контури логотипа з SVG: нахил букв такий самий, як на сайті; k — мм на одиницю"""
+    out = []
+    for dx, d in LOGO:
+        def at(x, y):
+            x += dx
+            return V(LX + LW / 2 + (x - 0.42 * y + 24 - 168) * k, LY + LH / 2 - (y - 29.5) * k, z)
+        wires, edges, p, q = [], [], None, None
+        for c, a in re.findall(r"([MHVQLZ])([^MHVQLZ]*)", d):
+            a = [float(s) for s in a.split()]
+            if c == "Q":
+                b = Part.BezierCurve()
+                b.setPoles([at(*p), at(*a[:2]), at(*a[2:])])
+                edges.append(b.toShape())
+                p = a[2:]
+                continue
+            n = {"M": a, "L": a, "H": a + [p[1]] if p else a, "V": [p[0]] + a if p else a, "Z": q}[c]
+            if c == "M":
+                q = n
+            elif n != p:
+                edges.append(Part.makeLine(at(*p), at(*n)))
+            if c == "Z":
+                wires.append(Part.Wire(edges))
+                edges = []
+            p = n
+        out.append(Part.makeFace(wires, "Part::FaceMakerBullseye"))
+    return out
+
+
+brand = logo(0.086, H + 0.13)
 
 screen = box(SX, SY, SX + SW_, SY + SD_, SZ, SZ + SCR_T)
 active = box(AX, AY, AX + AW, AY + AD, SZ + SCR_T, SZ + SCR_T + 0.05)
@@ -219,15 +260,16 @@ pins = Part.Compound([box(x + 2.54 * i - 0.3, y - 0.3, x + 2.54 * i + 0.3, y + 0
 
 C = Part.Compound
 PARTS = {
-    "Bottom": (bottom, (0.82, 0.79, 0.71)), "Top": (top, (0.90, 0.87, 0.80)), "Caps": (C(light), (0.97, 0.96, 0.92)),
-    "CapsDark": (C(dark), (0.34, 0.35, 0.38)), "CapsRed": (C(red), (0.76, 0.27, 0.22)), "LR": (C(pads), (0.34, 0.35, 0.38)),
-    "LegD": (C([t for t in lgd if t]), (0.1, 0.1, 0.12)), "LegR": (C([t for t in lgr if t]), (0.75, 0.2, 0.15)), "LegW": (C([t for t in lgw if t]), (1.0, 1.0, 1.0)),
+    "Bottom": (bottom, (0.66, 0.67, 0.67)), "Top": (top, (0.83, 0.84, 0.82)), "Caps": (C(light), (0.94, 0.94, 0.91)),
+    "CapsDark": (C(dark), (0.43, 0.45, 0.44)), "CapsRed": (C(red), (0.56, 0.29, 0.22)), "LR": (C(pads), (0.43, 0.45, 0.44)),
+    "LegD": (C([t for t in lgd if t]), (0.1, 0.1, 0.12)), "LegR": (C([t for t in lgr if t]), (0.63, 0.29, 0.20)), "LegW": (C([t for t in lgw if t]), (1.0, 1.0, 1.0)),
     "Switches": (C(sws), (0.75, 0.75, 0.75)), "PCB": (pcb, (0.08, 0.42, 0.25)), "Chips": (C(under), (0.12, 0.12, 0.13)), "Metal": (C(metal), (0.78, 0.79, 0.82)),
     "Screen": (screen, (0.16, 0.16, 0.18)), "Active": (active, (0.03, 0.06, 0.16)), "Text": (C(txt), (0.75, 0.95, 0.80)),
     "Cable": (cable, (0.9, 0.6, 0.15)), "Battery": (battery, (0.25, 0.55, 0.9)), "Feet": (C(feet), (0.15, 0.15, 0.15)),
-    "Module": (module, (0.25, 0.50, 0.45)), "Pins": (pins, (0.9, 0.75, 0.3)),
+    "Module": (module, (0.54, 0.32, 0.26)), "Pins": (pins, (0.9, 0.75, 0.3)),
+    "Badge": (badge, (0.43, 0.45, 0.44)), "LegL": (C(brand), (0.96, 0.96, 0.95)),
 }
-solid = ["Bottom", "Top", "Caps", "CapsDark", "CapsRed", "Switches", "PCB", "Chips", "Metal", "Screen", "Battery", "Cable", "Module", "Feet"]
+solid = ["Bottom", "Top", "Caps", "CapsDark", "CapsRed", "Switches", "PCB", "Chips", "Metal", "Screen", "Battery", "Cable", "Module", "Feet", "Badge"]
 bad = []
 for i, a in enumerate(solid):
     for b in solid[i + 1:]:
@@ -266,7 +308,7 @@ if App.GuiUp:
     for n, (_, col) in PARTS.items():
         vo = ob[n].ViewObject
         vo.ShapeColor, vo.LineColor, vo.LineWidth = col, (0.3, 0.3, 0.3), 1
-        if n in ("LegD", "LegR", "LegW", "Text", "Active", "LR"):
+        if n in ("LegD", "LegR", "LegW", "LegL", "Text", "Active", "LR"):
             vo.DisplayMode = "Shaded"
     v = Gui.activeDocument().activeView()
     v.setAnimationEnabled(False)
@@ -290,7 +332,7 @@ if App.GuiUp:
     v.setCameraOrientation(App.Rotation(Z, 90).multiply(App.Rotation(X, 90)))
     shot("p43_side.png", (), 1500, 600)
     for n, dz in {"Battery": 30, "PCB": 45, "Chips": 45, "Metal": 45, "Cable": 45, "Switches": 45, "Screen": 75, "Active": 75, "Text": 75, "Caps": 95, "CapsDark": 95,
-                  "CapsRed": 95, "LegD": 95, "LegR": 95, "LegW": 95, "Top": 125, "Feet": -20}.items():
+                  "CapsRed": 95, "LegD": 95, "LegR": 95, "LegW": 95, "Top": 125, "Badge": 125, "LegL": 125, "Feet": -20}.items():
         ob[n].Placement.Base = V(0, 0, dz)
     v.setCameraOrientation(App.Rotation(Z, 25).multiply(App.Rotation(X, 62)))
     shot("p43_exploded.png", M, 1300, 1600)

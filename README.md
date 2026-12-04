@@ -2,9 +2,9 @@
 
 Кишеньковий DOS-комп’ютер за мотивами київського Пошуку-1 1989 року. Екран зверху, ігрові кнопки посередині, клавіатура знизу. Своя плата до 10 × 10 см, усе паяється звичайним паяльником.
 
-*A pocket DOS computer inspired by the Kyiv-made Poshuk-1 of 1989. The [site](https://alexzhovnir.github.io/poshuk/#en) is also in English.*
+*A pocket DOS computer inspired by the Kyiv-made Poshuk-1 of 1989. The [site](http://poshuk.pp.ua/#en) is also in English.*
 
-**[Сайт із 3D-моделлю та кошторисом](https://alexzhovnir.github.io/poshuk/)**
+**[Сайт](http://poshuk.pp.ua/)** · **[3D-модель і кошторис](http://poshuk.pp.ua/3d/)**
 
 ![Спереду](case/renders/p43_front.png)
 
@@ -129,7 +129,7 @@
 
 ## Файли
 
-- `docs/` — сайт. `docs/index.html` збирає `case/p43_page.sh`, руками його не змінюй: текст сторінки лежить у `case/p43_page.html`.
+- `docs/` — сайт. Головна сторінка — `docs/index.html`. Сторінку `docs/3d/index.html` збирає `case/p43_page.sh`, руками його не змінюй: текст сторінки лежить у `case/p43_page.html`.
 - `case/p43_case.py` — корпус (FreeCAD). `case/p43_test.stl` — проба для друку: кут корпусу з кількома клавішами.
 - `pcb/p43.kicad_pcb` — плата під ESP32-P4, `pcb/p43s3.kicad_pcb` — під ESP32-S3. `pcb/tools/make_p43.py` збирає плату заново і **стирає доріжки**, `route.sh` розводить, `check.sh nobuild` перевіряє. Для S3 ті самі скрипти з `BRD=p43s3`.
 - `pcb/keys.csv` — клавіші та скан-коди.
