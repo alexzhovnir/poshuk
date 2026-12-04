@@ -68,7 +68,7 @@ static void draw(lv_event_t *e)
 
     if(m) draw_model(l, m);
     ui_text(l, &font_big, 16, SCREEN_H - 112, LV_TEXT_ALIGN_LEFT, C_TEXT, a->name);
-    ui_hint(l, 18, SCREEN_H - 42, a->open ? C_MINT : C_DIM, a->open ? "Enter: открыть" : "Ещё не готово",
+    ui_hint(l, 18, SCREEN_H - 42, a->open ? C_MINT : C_DIM, a->open ? "Enter: відкрити" : "Ще не готово",
             a->open ? LV_KEY_ENTER : 0);
 
     for(int i = 0; i < ROWS * COLS; i++) {

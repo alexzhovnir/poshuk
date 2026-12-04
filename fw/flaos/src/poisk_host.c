@@ -49,7 +49,7 @@ static void draw(lv_event_t *e)
     lv_layer_t *l = lv_event_get_layer(e);
     if(error) {
         ui_text(l, &font_mid, 16, BAR_H + 16, LV_TEXT_ALIGN_LEFT, C_TEXT, error);
-        ui_hint(l, 16, ui_foot(l, C_DIM, ""), C_DIM, "Esc: в меню", LV_KEY_ESC);
+        ui_hint(l, 16, ui_foot(l, C_DIM, ""), C_DIM, "Esc: до меню", LV_KEY_ESC);
         return;
     }
     static const lv_image_dsc_t image = {
@@ -61,7 +61,7 @@ static void draw(lv_event_t *e)
     lv_draw_image_dsc_init(&d);
     d.src = &image;
     lv_draw_image(l, &d, &(lv_area_t){LEFT, BAR_H, LEFT + VID_W - 1, BAR_H + VID_OUT_H - 1});
-    ui_hint(l, LEFT, BAR_H + VID_OUT_H + 8, C_DIM, "F12: в меню", LV_KEY_ESC);
+    ui_hint(l, LEFT, BAR_H + VID_OUT_H + 8, C_DIM, "F12: до меню", LV_KEY_ESC);
 }
 
 static void key(lv_event_t *e)
@@ -100,7 +100,7 @@ static const char *start(void)
 {
     static char path[6][400];
     HostOpts o;
-    if(!board_card()) return "Вставь карту памяти";
+    if(!board_card()) return "Встав карту пам’яті";
     host_opts_default(&o);
     o.bios = file(path[0], "bios.bin");
     o.cart = file(path[1], "cart.bin");
@@ -108,10 +108,10 @@ static const char *start(void)
     o.hdd = o.hdc_rom ? file(path[3], "hdd.img") : NULL;
     o.fdc_rom = file(path[4], "fdc.bin");
     o.fdd[0] = o.fdc_rom ? file(path[5], "fdd0.img") : NULL;
-    if(!o.bios) return "На карте нет файла poisk/bios.bin";
+    if(!o.bios) return "На карті немає файлу poisk/bios.bin";
     if(!host_init(&host, &o)) return NULL;
     host_free(&host);
-    return "Поиск не запустился: проверь папку poisk на карте";
+    return "Пошук не запустився: перевір папку poisk на карті";
 }
 
 void poisk_open(lv_obj_t *body)

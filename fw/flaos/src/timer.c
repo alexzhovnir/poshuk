@@ -51,7 +51,7 @@ static void tick(lv_timer_t *t)
     if(!left) {
         beeps = BEEPS;
         second = 1000;
-        sys_notice(view ? NULL : "Время вышло");
+        sys_notice(view ? NULL : "Час вийшов");
     }
     if(view) lv_obj_invalidate(view);
 }
@@ -63,14 +63,14 @@ static void draw(lv_event_t *e)
     show(s);
     ui_digits(l, SCREEN_W / 2, BAR_H + 70, 220, timer && !beeps ? C_MINT : C_AMBER, s);
     ui_text(l, &font_mid, SCREEN_W / 2, BAR_H + 330, LV_TEXT_ALIGN_CENTER, left ? C_DIM : C_TEXT,
-            !left && set ? "Время вышло" : timer ? "" : "Набери минуты и секунды: 130 это 1:30");
+            !left && set ? "Час вийшов" : timer ? "" : "Набери хвилини й секунди: 130 це 1:30");
     int y = ui_foot(l, C_DIM, ""), x = 16;
     x = ui_hint(l, x, y, C_DIM, timer && !beeps ? "Enter: пауза" : left ? "Enter: пуск" : "Enter: готово", LV_KEY_ENTER);
     if(!timer) {
-        x = ui_hint(l, x, y, C_DIM, "Вверх: +1 мин", LV_KEY_UP);
-        x = ui_hint(l, x, y, C_DIM, "Вправо: +10 мин", LV_KEY_RIGHT);
+        x = ui_hint(l, x, y, C_DIM, "Вгору: +1 хв", LV_KEY_UP);
+        x = ui_hint(l, x, y, C_DIM, "Праворуч: +10 хв", LV_KEY_RIGHT);
     }
-    if(left) ui_hint(l, x, y, C_DIM, "Del: сброс", LV_KEY_DEL);
+    if(left) ui_hint(l, x, y, C_DIM, "Del: скинути", LV_KEY_DEL);
 }
 
 static void start_from(int seconds)

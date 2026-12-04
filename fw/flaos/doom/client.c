@@ -23,7 +23,7 @@ void D_InitNetGame(void)
     static const byte rules[GAME_OPTION_SIZE] = {1, 1, 0, 1, 0, 1, [9] = 1, [14] = 1, [19] = 128, [21] = 1, 1, 1, 1}; /* as in d_server.c */
     alone_init();
     if(!doom_two) return;
-    if(!duel_open(doom_wad() + doom_two, 0)) doom_end("Нет сети");
+    if(!duel_open(doom_wad() + doom_two, 0)) doom_end("Немає мережі");
     while(duel_state == DUEL_SEARCH) {
         doom_wait(1);
         duel_search();

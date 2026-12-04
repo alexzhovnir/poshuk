@@ -67,7 +67,7 @@ static void key(uint32_t k)
         memcpy(copy, grid, sizeof copy);
         if(move(copy, d, &none)) return;
     }
-    game_over = "Ходов нет.";
+    game_over = "Ходів немає.";
 }
 
 static void draw(lv_layer_t *l)
@@ -82,4 +82,4 @@ static void draw(lv_layer_t *l)
     }
 }
 
-const game_t game_2048 = {"2048", "2048", "Стрелки: сдвинуть", start, NULL, key, draw, NULL};
+const game_t game_2048 = {"2048", "2048", "Стрілки: зсунути", start, NULL, key, draw, NULL};

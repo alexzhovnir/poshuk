@@ -54,7 +54,7 @@ void edit_stop(void)
 
 const char *edit_open(const char *d, const char *name)
 {
-    static const char *why[] = {NULL, "Файл не читается", "Слишком длинный текст", "Это не текст"};
+    static const char *why[] = {NULL, "Файл не читається", "Задовгий текст", "Це не текст"};
     *text = 0;
     note_load_t r = *name ? note_load(d, name, text, sizeof text) : NOTE_OK;
     char path[512];
@@ -101,8 +101,8 @@ void edit_draw(lv_layer_t *l)
             BAR_H + 6 + (row - first) * LINE_H + LINE_H - 4, CHAR_W, 3, C_AMBER);
 
     int y = ui_foot(l, error || failed ? C_AMBER : C_MINT,
-                    error ? error : failed ? "Не сохранено: проверь карту" : *file && !dirty ? "Сохранено" : "");
-    ui_hint(l, 16, y, C_DIM, failed ? "Esc: выйти без сохранения" : "Esc: назад", LV_KEY_ESC);
+                    error ? error : failed ? "Не збережено: перевір карту" : *file && !dirty ? "Збережено" : "");
+    ui_hint(l, 16, y, C_DIM, failed ? "Esc: вийти без збереження" : "Esc: назад", LV_KEY_ESC);
 }
 
 void edit_key(lv_event_t *e)
@@ -126,7 +126,7 @@ void edit_key(lv_event_t *e)
         default: break;
     }
     ui_type_t r = ui_type(text, sizeof text, &cursor, lv_event_get_key(e));
-    if(r == TYPE_FULL) error = "Больше текста не помещается";
+    if(r == TYPE_FULL) error = "Більше тексту не вміщується";
     if(r != TYPE_CHANGED) return;
     dirty = true;
     failed = false;

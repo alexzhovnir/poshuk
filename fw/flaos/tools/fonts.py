@@ -3,7 +3,7 @@
 import os, unicodedata
 from PIL import Image, ImageDraw, ImageFont
 os.chdir(os.path.dirname(os.path.abspath(__file__)) + '/..')
-TEXT = [*range(32, 127), 0xA0, 0xAB, 0xB0, 0xBB, *range(0x400, 0x460), 0x490, 0x491, 0x2013, 0x2014, 0x2026, 0x20AC, 0x2116]
+TEXT = [*range(32, 127), 0xA0, 0xAB, 0xB0, 0xBB, *range(0x400, 0x460), 0x490, 0x491, 0x2013, 0x2014, 0x2019, 0x2026, 0x20AC, 0x2116]
 FONTS = [('small', 'Tektur', 16, 500, 0), ('ui', 'Tektur', 18, 500, 0), ('mid', 'Tektur', 24, 600, 0), ('big', 'Tektur', 54, 600, 0), ('mono', 'JetBrainsMono', 20, 400, 12), ('term', 'JetBrainsMono', 16, 400, 10)]
 TERM_H = 19                             # rows of the terminal touch each other, so frames have no gaps
 DRAWN = [*range(0x2500, 0x25A0), *range(0x2800, 0x2900)]

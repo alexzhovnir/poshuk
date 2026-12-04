@@ -54,7 +54,7 @@ static const char *load(void)
 {
     char path[640], name[128], s[16];
     file_t *b = &books[list.sel];
-    if(b->size > MAX_SIZE) return "Книга больше 3 МБ";
+    if(b->size > MAX_SIZE) return "Книжка більша за 3 МБ";
     snprintf(path, sizeof path, "%s/%s", dir(), b->name);
     FILE *f = fopen(path, "rb");
     char *raw = f ? malloc(b->size + 1) : NULL;
@@ -62,11 +62,11 @@ static const char *load(void)
     if(f) fclose(f);
     if(raw && n > 1 && !memcmp(raw, "PK", 2)) {
         free(raw);
-        return "Это архив: распакуй книгу";
+        return "Це архів: розпакуй книжку";
     }
     text = raw ? book_text(raw, n) : NULL;
     free(raw);
-    if(!text) return "Не открывается";
+    if(!text) return "Не відкривається";
     size = strlen(text);
     pos = 0;
     mark(name);
@@ -86,10 +86,10 @@ static void draw_page(lv_layer_t *l)
     char s[16];
     snprintf(s, sizeof s, "%d%%", !next || !size ? 100 : (int)(100LL * pos / size));
     int y = ui_foot(l, C_AMBER, s), x = 16;
-    x = ui_hint(l, x, y, C_DIM, "Влево: назад", LV_KEY_LEFT);
-    x = ui_hint(l, x, y, C_DIM, "Вправо: дальше", LV_KEY_RIGHT);
-    x = ui_hint(l, x, y, C_DIM, "Home: в начало", LV_KEY_HOME);
-    ui_hint(l, x, y, C_DIM, "Esc: к книгам", LV_KEY_ESC);
+    x = ui_hint(l, x, y, C_DIM, "Ліворуч: назад", LV_KEY_LEFT);
+    x = ui_hint(l, x, y, C_DIM, "Праворуч: далі", LV_KEY_RIGHT);
+    x = ui_hint(l, x, y, C_DIM, "Home: на початок", LV_KEY_HOME);
+    ui_hint(l, x, y, C_DIM, "Esc: до книжок", LV_KEY_ESC);
 }
 
 static void draw(lv_event_t *e)
@@ -105,12 +105,12 @@ static void draw(lv_event_t *e)
         ui_list_row(l, &list, i, C_TEXT, books[i].name, s);
     }
     if(!list.count) {
-        ui_text(l, &font_mid, 16, BAR_H + 16, LV_TEXT_ALIGN_LEFT, C_TEXT, board_card() ? "Книг пока нет" : "Вставь карту памяти");
-        if(board_card()) ui_text(l, &font_ui, 16, BAR_H + 56, LV_TEXT_ALIGN_LEFT, C_DIM, "Положи файлы TXT или FB2 в папку books на карте.");
+        ui_text(l, &font_mid, 16, BAR_H + 16, LV_TEXT_ALIGN_LEFT, C_TEXT, board_card() ? "Книжок поки немає" : "Встав карту пам’яті");
+        if(board_card()) ui_text(l, &font_ui, 16, BAR_H + 56, LV_TEXT_ALIGN_LEFT, C_DIM, "Поклади файли TXT або FB2 у папку books на карті.");
     }
     int x = 16, y = ui_foot(l, C_AMBER, error ? error : "");
-    if(list.count) x = ui_hint(l, x, y, C_DIM, "Enter: читать", LV_KEY_ENTER);
-    ui_hint(l, x, y, C_DIM, "Esc: в меню", LV_KEY_ESC);
+    if(list.count) x = ui_hint(l, x, y, C_DIM, "Enter: читати", LV_KEY_ENTER);
+    ui_hint(l, x, y, C_DIM, "Esc: до меню", LV_KEY_ESC);
 }
 
 static void turn(bool on)

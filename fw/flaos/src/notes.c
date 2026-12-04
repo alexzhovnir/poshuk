@@ -38,23 +38,23 @@ static void draw(lv_event_t *e)
         return;
     }
     if(!board_card()) {
-        ui_text(l, &font_mid, 16, BAR_H + 16, LV_TEXT_ALIGN_LEFT, C_TEXT, "Вставь карту памяти");
-        ui_hint(l, 16, ui_foot(l, C_DIM, ""), C_DIM, "Esc: в меню", LV_KEY_ESC);
+        ui_text(l, &font_mid, 16, BAR_H + 16, LV_TEXT_ALIGN_LEFT, C_TEXT, "Встав карту пам’яті");
+        ui_hint(l, 16, ui_foot(l, C_DIM, ""), C_DIM, "Esc: до меню", LV_KEY_ESC);
         return;
     }
     for(int i = list.top; i < ui_list_end(&list); i++) {
         char s[32] = "";
         if(i) strftime(s, sizeof s, "%d.%m  %H:%M", localtime(&notes[i - 1].time));
-        ui_list_row(l, &list, i, i ? C_TEXT : C_AMBER, i ? notes[i - 1].title : "Новая заметка", s);
+        ui_list_row(l, &list, i, i ? C_TEXT : C_AMBER, i ? notes[i - 1].title : "Нова нотатка", s);
     }
-    int y = ui_foot(l, C_AMBER, error ? error : more ? "Показаны не все заметки" : ""), x = 16;
+    int y = ui_foot(l, C_AMBER, error ? error : more ? "Показано не всі нотатки" : ""), x = 16;
     if(asking) {
-        x = ui_hint(l, x, y, C_TEXT, "Удалить заметку?", 0);
-        x = ui_hint(l, x, y, C_AMBER, "Enter: удалить", LV_KEY_ENTER);
-        ui_hint(l, x, y, C_AMBER, "Esc: оставить", LV_KEY_ESC);
+        x = ui_hint(l, x, y, C_TEXT, "Видалити нотатку?", 0);
+        x = ui_hint(l, x, y, C_AMBER, "Enter: видалити", LV_KEY_ENTER);
+        ui_hint(l, x, y, C_AMBER, "Esc: залишити", LV_KEY_ESC);
     } else {
-        x = ui_hint(l, x, y, C_DIM, list.sel ? "Enter: открыть" : "Enter: создать", LV_KEY_ENTER);
-        if(list.sel) ui_hint(l, x, y, C_DIM, "Del: удалить", LV_KEY_DEL);
+        x = ui_hint(l, x, y, C_DIM, list.sel ? "Enter: відкрити" : "Enter: створити", LV_KEY_ENTER);
+        if(list.sel) ui_hint(l, x, y, C_DIM, "Del: видалити", LV_KEY_DEL);
     }
 }
 

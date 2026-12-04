@@ -27,8 +27,8 @@ static int humid, code, codes[DAYS];
 
 static const char *words(int c)         /* WMO codes */
 {
-    return c == 0 ? "Ясно" : c < 3 ? "Малооблачно" : c == 3 ? "Пасмурно" : c < 50 ? "Туман" : c < 60 ? "Морось" :
-           c < 70 ? "Дождь" : c < 80 ? "Снег" : c < 83 ? "Ливень" : c < 90 ? "Снегопад" : "Гроза";
+    return c == 0 ? "Ясно" : c < 3 ? "Малохмарно" : c == 3 ? "Хмарно" : c < 50 ? "Туман" : c < 60 ? "Мряка" :
+           c < 70 ? "Дощ" : c < 80 ? "Сніг" : c < 83 ? "Злива" : c < 90 ? "Снігопад" : "Гроза";
 }
 
 /* Number number i of "key": 1 or "key": [1, 2, 3] after the place from */
@@ -57,7 +57,7 @@ static void find(void)
 {
     char url[256], name[200];
     net_escape(name, sizeof name - 40, input);
-    snprintf(url, sizeof url, "https://geocoding-api.open-meteo.com/v1/search?count=1&language=ru&name=%s", name);
+    snprintf(url, sizeof url, "https://geocoding-api.open-meteo.com/v1/search?count=1&language=uk&name=%s", name);
     finding = true;
     if(!net_get(&net, url)) error = net.error;
 }
@@ -66,7 +66,7 @@ static void found(void)
 {
     const char *r = strstr(net.text, "\"results\":["), *p = r ? strstr(r, "\"name\":\"") : NULL;
     if(!p) {
-        error = "Город не найден";
+        error = "Місто не знайдено";
         return;
     }
     p += 8;
@@ -84,7 +84,7 @@ static void parse(void)
 {
     const char *c = strstr(net.text, "\"current\":{"), *d = strstr(net.text, "\"daily\":{");
     if(!c || !d) {
-        error = "Непонятный ответ сервера";
+        error = "Незрозуміла відповідь сервера";
         return;
     }
     now_t = number(c, "temperature_2m", 0);
@@ -121,30 +121,30 @@ static void draw(lv_event_t *e)
     lv_layer_t *l = lv_event_get_layer(e);
     char s[64];
     if(asking) {
-        ui_text(l, &font_mid, 16, BAR_H + 16, LV_TEXT_ALIGN_LEFT, C_TEXT, "Какой город?");
+        ui_text(l, &font_mid, 16, BAR_H + 16, LV_TEXT_ALIGN_LEFT, C_TEXT, "Яке місто?");
         ui_field(l, 16, BAR_H + 60, 60, input, cursor);
     } else {
         ui_text(l, &font_mid, 16, BAR_H + 16, LV_TEXT_ALIGN_LEFT, C_AMBER, place);
         if(ready) {
             ui_text(l, &font_big, 16, BAR_H + 56, LV_TEXT_ALIGN_LEFT, C_TEXT, degrees(now_t));
             ui_text(l, &font_mid, 190, BAR_H + 62, LV_TEXT_ALIGN_LEFT, C_TEXT, words(code));
-            snprintf(s, sizeof s, "Ветер %.0f м/с, влажность %d%%", wind, humid);
+            snprintf(s, sizeof s, "Вітер %.0f м/с, вологість %d%%", wind, humid);
             ui_text(l, &font_ui, 190, BAR_H + 98, LV_TEXT_ALIGN_LEFT, C_DIM, s);
         }
         for(int i = 0; ready && i < DAYS; i++) {
             time_t t = time(NULL) + i * 86400;
             int w = (SCREEN_W - 32) / DAYS, x = 16 + i * w, y = BAR_H + 170, mid = x + w / 2 - 3;
             ui_rect(l, x, y, w - 6, 190, C_CELL);
-            snprintf(s, sizeof s, "%s", i ? date_days[localtime(&t)->tm_wday] : "Сегодня");
+            snprintf(s, sizeof s, "%s", i ? date_days[localtime(&t)->tm_wday] : "Сьогодні");
             ui_text(l, &font_ui, mid, y + 14, LV_TEXT_ALIGN_CENTER, i ? C_DIM : C_AMBER, s);
             ui_text(l, &font_mid, mid, y + 56, LV_TEXT_ALIGN_CENTER, C_TEXT, degrees(high[i]));
             ui_text(l, &font_mid, mid, y + 92, LV_TEXT_ALIGN_CENTER, C_DIM, degrees(low[i]));
             ui_text(l, &font_ui, mid, y + 144, LV_TEXT_ALIGN_CENTER, C_TEXT, words(codes[i]));
         }
     }
-    int x = 16, y = ui_foot(l, error ? C_AMBER : C_DIM, error ? error : net.handle ? "Загружаю" : ready && !asking ? "Данные: open-meteo.com" : "");
-    x = ui_hint(l, x, y, C_DIM, asking ? "Enter: найти" : "Enter: другой город", LV_KEY_ENTER);
-    ui_hint(l, x, y, C_DIM, asking && *place ? "Esc: назад" : "Esc: в меню", LV_KEY_ESC);
+    int x = 16, y = ui_foot(l, error ? C_AMBER : C_DIM, error ? error : net.handle ? "Завантажую" : ready && !asking ? "Дані: open-meteo.com" : "");
+    x = ui_hint(l, x, y, C_DIM, asking ? "Enter: знайти" : "Enter: інше місто", LV_KEY_ENTER);
+    ui_hint(l, x, y, C_DIM, asking && *place ? "Esc: назад" : "Esc: до меню", LV_KEY_ESC);
 }
 
 static void key(lv_event_t *e)

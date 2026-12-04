@@ -44,7 +44,7 @@ static int tick(void)
     }
     int x = body[0] % W + dx[dir], y = body[0] / W + dy[dir], to = y * W + x;
     if(x < 0 || y < 0 || x >= W || y >= H || on(to, len - 1)) { /* the tail moves away */
-        game_over = "Врезалась.";
+        game_over = "Врізалася.";
         return 400;
     }
     bool eat = to == food;
@@ -53,7 +53,7 @@ static int tick(void)
     body[0] = to;
     if(eat) {
         game_score++;
-        if(len == W * H) game_over = "Поле заполнено!";
+        if(len == W * H) game_over = "Поле заповнено!";
         else feed();
     }
     return LV_MAX(60, 140 - game_score * 2);
@@ -76,4 +76,4 @@ static void draw(lv_layer_t *l)
         ui_rect(l, X + body[i] % W * CELL + 1, Y + body[i] / W * CELL + 1, CELL - 2, CELL - 2, i ? C_AMBER : C_TEXT);
 }
 
-const game_t game_snake = {"snake", "Змейка", "Стрелки: повернуть", start, tick, key, draw, NULL};
+const game_t game_snake = {"snake", "Змійка", "Стрілки: повернути", start, tick, key, draw, NULL};

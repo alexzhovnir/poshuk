@@ -1,7 +1,7 @@
 #!/bin/sh
 # Presses keys on a screenless flaOS and saves screenshots to build/shots. Fails if flaOS crashes.
 cd "$(dirname "$0")/.." && rm -rf build/shots build/testcard && mkdir -p build/shots build/testcard/notes build/testcard/games
-echo 'Купить батарею и экран' > build/testcard/notes/список.txt
+echo 'Купити батарею й екран' > build/testcard/notes/список.txt
 U=$(printf '\021') D=$(printf '\022') R=$(printf '\023') L=$(printf '\024') ESC=$(printf '\033') BS=$(printf '\010')
 NL='
 '
@@ -10,13 +10,13 @@ C=build/testcard
 shot home "" $C
 shot poisk "$R$R$R" $C
 shot last "$D$D$D$D$D$D$R$R$R$R" $C
-shot console "${NL}help${NL}ls${NL}cat notes/список.txt${NL}приветт${BS}" $C
+shot console "${NL}help${NL}ls${NL}cat notes/список.txt${NL}привітт${BS}" $C
 shot nocard "${NL}ls${NL}run chat${NL}$U$U" ""
-shot long "${NL}$(printf 'длинная строка %.0s' 1 2 3 4 5 6 7 8 9 10 11 12)${NL}$(printf 'abcdefghi %.0s' 1 2 3 4 5 6 7 8 9)$L$L" $C
+shot long "${NL}$(printf 'довгий рядок %.0s' 1 2 3 4 5 6 7 8 9 10 11 12)${NL}$(printf 'abcdefghi %.0s' 1 2 3 4 5 6 7 8 9)$L$L" $C
 shot back "${NL}ls${NL}$ESC$R" $C
 shot run "${NL}run console${NL}exit${NL}" $C
 N="$D$R"
-shot n-edit "${N}${NL}${NL}Список покупок${NL}${NL}молоко, хлеб, батарея и экран на четыре и три десятых дюйма, провода${NL}чайй${BS}" $C
+shot n-edit "${N}${NL}${NL}Список покупок${NL}${NL}молоко, хліб, батарея й екран на чотири й три десятих дюйма, дроти${NL}чайй${BS}" $C
 shot n-list "${N}${NL}$D" $C
 shot n-del "${N}${NL}$D$(printf '\177')" $C
 shot n-keep "${N}${NL}$D$(printf '\177')$ESC" $C
@@ -33,7 +33,7 @@ shot m-list "$(click 550 180)$(click 200 110)$(click 30 20)" $C
 shot m-del "$(click 550 180)$D$(click 190 462)" $C
 shot m-keep "$(click 550 180)$D$(click 190 462)$(click 390 462)" $C
 chmod 555 $C/notes
-shot n-fail "${N}${NL}${NL}Не влезает$ESC" $C
+shot n-fail "${N}${NL}${NL}Не влазить$ESC" $C
 chmod 755 $C/notes
 grep -q 'чай$' $C/notes/note-1.txt && [ "$(ls $C/notes | wc -l)" -eq 2 ] || { echo "notes on the card: FAILED"; exit 1; }
 DOS="$R$R$R$NL"
@@ -46,7 +46,7 @@ if [ -f $C/poisk/hdd.img ]; then
 fi
 rm -rf $C/poisk
 F="$D$R$R$NL" DEL=$(printf '\177')
-mkdir -p $C/files/deep && echo 'длинный текст' > $C/files/a.txt && head -c 3000 /dev/zero > $C/files/game.nes
+mkdir -p $C/files/deep && echo 'довгий текст' > $C/files/a.txt && head -c 3000 /dev/zero > $C/files/game.nes
 shot f-root "$F" $C
 shot f-dir "$F$NL" $C
 shot f-text "$F$NL$D$NL" $C
@@ -54,24 +54,24 @@ shot f-bin "$F$NL$D$D$NL" $C
 shot f-full "$F$DEL$NL" $C
 shot f-up "$F$D$D$NL$ESC" $C
 shot f-taken "$F$NL${D}r$BS$DEL$DEL$DEL${DEL}game.nes$NL" $C
-shot f-ren "$F$NL${D}к-новый$NL" $C
-shot f-name "$F$NL${D}r$(printf 'очень длинное имя %.0s' 1 2 3)" $C
+shot f-ren "$F$NL${D}к-новий$NL" $C
+shot f-name "$F$NL${D}r$(printf 'дуже довга назва %.0s' 1 2 3)" $C
 shot f-ask "$F$NL$D$D$DEL" $C
-mkdir -p "$C/games/длинная папка с играми/ещё одна"
+mkdir -p "$C/games/довга папка з іграми/ще одна"
 shot f-path "$F$D$NL$NL$NL" $C
-rm -r "$C/games/длинная папка с играми"
+rm -r "$C/games/довга папка з іграми"
 shot f-mouse "$F$NL${D}rx$(click 590 462)" $C
-[ -f "$C/files/a-новыйx.txt" ] && mv "$C/files/a-новыйx.txt" "$C/files/a-новый.txt" || { echo "rename by mouse: FAILED"; exit 1; }
+[ -f "$C/files/a-новийx.txt" ] && mv "$C/files/a-новийx.txt" "$C/files/a-новий.txt" || { echo "rename by mouse: FAILED"; exit 1; }
 shot f-del "$F$NL$D$D$DEL$NL" $C
 shot f-nocard "$F$NL" ""
 shot f-click "$(click 640 180)$(click 200 60)$(click 210 462)" $C
-[ -f "$C/files/a-новый.txt" ] && [ ! -f $C/files/game.nes ] && [ -d $C/files/deep ] && [ "$(ls $C/files | wc -l)" -eq 2 ] || { echo "files on the card: FAILED"; exit 1; }
+[ -f "$C/files/a-новий.txt" ] && [ ! -f $C/files/game.nes ] && [ -d $C/files/deep ] && [ "$(ls $C/files | wc -l)" -eq 2 ] || { echo "files on the card: FAILED"; exit 1; }
 K="$D$D"
 shot k-clock "$K$NL" $C
 shot k-calc "$K$R${NL}12*3${NL}+4${NL}200+10%${NL}7/3" $C
 shot k-zero "$K$R${NL}7/0${NL}" $C
 shot k-pad "$K$R$NL$(click 438 104)$(click 666 208)$(click 514 208)$(click 742 416)" $C
-shot k-cal "$K$R$R$NL${NL}Встреча в 10:00, взять паяльник и плату$ESC" $C
+shot k-cal "$K$R$R$NL${NL}Зустріч о 10:00, взяти паяльник і плату$ESC" $C
 grep -q 'плату$' $C/calendar/$(date +%F).txt || { echo "calendar on the card: FAILED"; exit 1; }
 shot k-month "$K$R$R$NL$(click 340 462)$(click 340 462)" $C
 shot k-empty "$K$R$R$NL$R$NL$ESC" $C
@@ -81,10 +81,10 @@ shot t-set "$T${NL}130" $C
 shot t-bar "$T${NL}130$NL$ESC" $C
 shot t-done "$T${NL}2$NL$ESC" $C
 shot t-app "$T${NL}2$NL" $C
-mkdir -p $C/books && cp "books/Справка flaOS.txt" $C/books/ && B="$D$D$D"
+mkdir -p $C/books && cp "books/Довідка flaOS.txt" $C/books/ && B="$D$D$D"
 shot r-list "$B$NL" $C
 shot r-page "$B$NL$NL$R" $C
-grep -q '^[1-9]' "$C/books/.Справка flaOS.txt.pos" || { echo "place in the book: FAILED"; exit 1; }
+grep -q '^[1-9]' "$C/books/.Довідка flaOS.txt.pos" || { echo "place in the book: FAILED"; exit 1; }
 shot r-back "$B$NL$NL$L" $C
 shot r-nocard "$B$NL" ""
 G="$R$R$NL"
@@ -130,12 +130,12 @@ shot w-city "$D$D$R$R$R${NL}Лондон$NL" $C
 grep -q 'Лондон' $C/weather.txt || { echo "weather city: FAILED"; exit 1; }
 shot w-again "$D$D$R$R$R$NL" $C
 NONET=1 shot w-nonet "$D$D$R$R$R$NL" $C
-shot c-chat "$R${NL}Привет$NL" $C
+shot c-chat "$R${NL}Привіт$NL" $C
 NOKEY=1 shot c-nokey "$R$NL" $C
 export AIR=build/testcard/air.txt; : > $AIR
 shot l-empty "$D$NL" $C
-shot l-mine "$D${NL}Кто в эфире?$NL" $C
-grep -q 'Кто в эфире' $AIR || { echo "radio: FAILED"; exit 1; }
+shot l-mine "$D${NL}Хто в ефірі?$NL" $C
+grep -q 'Хто в ефірі' $AIR || { echo "radio: FAILED"; exit 1; }
 shot x-gps "$B$R$NL$NL" $C
 shot x-remote "$B$R$R$NL$U$NL" $C
 shot x-nfc "$B$R$R$R$NL" $C

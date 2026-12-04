@@ -7,14 +7,14 @@
 const char *net_reason(int code)
 {
     switch(code) {
-        case SVC_E_NONET: return "Нет сети";
-        case SVC_E_DNS: return "Сервер не найден: проверь сеть";
-        case SVC_E_REFUSED: return "Сервер не отвечает";
-        case SVC_E_AUTH: return "Ключ не подходит";
-        case SVC_E_NOCONF: return "Нет ключа";
-        case SVC_E_BUSY: return "Сервер занят, попробуй позже";
-        case SVC_E_TLS: return "Нет защищённой связи";
-        default: return "Связь прервалась";
+        case SVC_E_NONET: return "Немає мережі";
+        case SVC_E_DNS: return "Сервер не знайдено: перевір мережу";
+        case SVC_E_REFUSED: return "Сервер не відповідає";
+        case SVC_E_AUTH: return "Ключ не підходить";
+        case SVC_E_NOCONF: return "Немає ключа";
+        case SVC_E_BUSY: return "Сервер зайнятий, спробуй пізніше";
+        case SVC_E_TLS: return "Немає захищеного зв’язку";
+        default: return "Зв’язок перервався";
     }
 }
 
@@ -38,7 +38,7 @@ static size_t to_dos(const char *s, uint8_t *out, size_t size)
         if(u == 0x406 || u == 0x456) c = u == 0x406 ? 'I' : 'i';
         if(u == 0x490 || u == 0x491) c = u == 0x490 ? 0x83 : 0xA3;
         if(u == 0xAB || u == 0xBB) c = '"';
-        if(bytes == 3) c = p[0] == 0xE2 && p[1] == 0x80 && (p[2] == 0x93 || p[2] == 0x94) ? '-' : c;
+        if(bytes == 3) c = p[0] == 0xE2 && p[1] == 0x80 && (p[2] == 0x93 || p[2] == 0x94) ? '-' : p[0] == 0xE2 && p[1] == 0x80 && p[2] == 0x99 ? '\'' : c;
         out[n++] = c;
         for(; bytes && *p; bytes--) p++;
     }
@@ -109,7 +109,7 @@ net_state_t net_poll(net_t *n)
     uint16_t got = 0;
     size_t room = (sizeof n->text - n->len - 1) / 2;    /* a letter of DOS takes up to 2 bytes, № takes 3 */
     if(room < 64) {
-        n->error = "Ответ слишком длинный";
+        n->error = "Відповідь задовга";
         net_close(n);
         return NET_FAIL;
     }
@@ -125,7 +125,7 @@ net_state_t net_poll(net_t *n)
     if(!code && st.state != SVC_ST_EOF && st.state != SVC_ST_ERROR) return NET_BUSY;
     if(!code && st.avail) return NET_BUSY;
     bool ok = !code && st.state == SVC_ST_EOF && st.http_code == 200;
-    if(!ok) n->error = code ? net_reason(code) : "Сервер ответил ошибкой";
+    if(!ok) n->error = code ? net_reason(code) : "Сервер відповів помилкою";
     net_close(n);
     return ok ? NET_DONE : NET_FAIL;
 }

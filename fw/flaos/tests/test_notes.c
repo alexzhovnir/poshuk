@@ -24,10 +24,10 @@ static void age(const char *path, time_t t)
 static void test_text(void)
 {
     int next;
-    assert(text_row("привет мир", 8, &next) == 12 && next == 13);  /* breaks at the space */
-    assert(text_row("привет мир", 6, &next) == 12 && next == 13);
-    assert(text_row("привет", 4, &next) == 8 && next == 8);        /* long word */
-    assert(text_row("привет", 6, &next) == 12 && next == 0);
+    assert(text_row("привіт мир", 8, &next) == 12 && next == 13);  /* breaks at the space */
+    assert(text_row("привіт мир", 6, &next) == 12 && next == 13);
+    assert(text_row("привіт", 4, &next) == 8 && next == 8);        /* long word */
+    assert(text_row("привіт", 6, &next) == 12 && next == 0);
     assert(text_row("a\nb", 6, &next) == 1 && next == 2);
     assert(text_row("", 6, &next) == 0 && next == 0);
 
@@ -60,8 +60,8 @@ int main(void)
     mkdir("c", 0755);
     assert(note_list("c/notes", l, 3) == 0);
 
-    assert(note_save("c/notes", file, "\n Молоко\nхлеб") && !strcmp(file, "note-1.txt"));
-    assert(note_load("c/notes", file, text, sizeof text) == NOTE_OK && !strcmp(text, "\n Молоко\nхлеб"));
+    assert(note_save("c/notes", file, "\n Молоко\nхліб") && !strcmp(file, "note-1.txt"));
+    assert(note_load("c/notes", file, text, sizeof text) == NOTE_OK && !strcmp(text, "\n Молоко\nхліб"));
     assert(note_save("c/notes", file, "Чай") && note_list("c/notes", l, 3) == 1 && !strcmp(l[0].title, "Чай"));
 
     /* text that does not fit must not open: saving it would cut the file */
@@ -79,19 +79,19 @@ int main(void)
 
     /* power lost while writing: old text stays. Lost after the old file was removed: new text is restored */
     put("c/notes/note-1.txt.~fla", "Полови", 6);
-    put("c/notes/note-2.txt.~fla", "Целый", 10);
-    put("c/notes/note-3.txt.~fla", "Тоже", 8);
+    put("c/notes/note-2.txt.~fla", "Цілий", 10);
+    put("c/notes/note-3.txt.~fla", "Теж!", 8);
     assert(note_list("c/notes", l, 3) == 3);
     assert(note_load("c/notes", "note-1.txt", text, sizeof text) == NOTE_OK && !strcmp(text, "Чай"));
-    assert(note_load("c/notes", "note-2.txt", text, sizeof text) == NOTE_OK && !strcmp(text, "Целый"));
+    assert(note_load("c/notes", "note-2.txt", text, sizeof text) == NOTE_OK && !strcmp(text, "Цілий"));
     assert(!file_delete("c/notes", "note-1.txt") && note_list("c/notes", l, 3) == 2);
 
     /* a card that refuses to write keeps the old text */
     strcpy(file, "note-2.txt");
     chmod("c/notes", 0555);
-    assert(!note_save("c/notes", file, "Новый"));
+    assert(!note_save("c/notes", file, "Новий"));
     chmod("c/notes", 0755);
-    assert(note_load("c/notes", file, text, sizeof text) == NOTE_OK && !strcmp(text, "Целый"));
+    assert(note_load("c/notes", file, text, sizeof text) == NOTE_OK && !strcmp(text, "Цілий"));
 
     /* more notes than places: the newest are shown, newest first */
     for(int i = 1; i < 7; i++) {
@@ -101,7 +101,7 @@ int main(void)
         age(p, 1000000 + i * 100);
     }
     assert(note_list("c/notes", l, 3) == 6 && !strcmp(l[0].file, "note-6.txt") && !strcmp(l[2].file, "note-4.txt"));
-    assert(!strcmp(l[0].title, "Пустая заметка"));
+    assert(!strcmp(l[0].title, "Порожня нотатка"));
 
     static file_t f[20];
     mkdir("c/music", 0755);
@@ -113,9 +113,9 @@ int main(void)
     /* a rename must never replace another file or leave the folder */
     assert(file_rename("c", "a.txt", "b.txt") && file_rename("c", "a.txt", "notes") && file_rename("c", "a.txt", "../a.txt"));
     assert(file_rename("c", "a.txt", "notes/a.txt") && file_rename("c", "a.txt", "") && file_rename("c", "a.txt", "a "));
-    assert(!file_rename("c", "a.txt", "a.txt") && !file_rename("c", "a.txt", "A.txt") && !file_rename("c", "A.txt", "письмо.txt"));
-    assert(!strcmp(file_delete("c", "notes"), "Папка не пустая") && !file_delete("c", "music") && !file_delete("c", "письмо.txt"));
-    assert(file_delete("c", "письмо.txt") && file_list("c", f, 20) == 2);
+    assert(!file_rename("c", "a.txt", "a.txt") && !file_rename("c", "a.txt", "A.txt") && !file_rename("c", "A.txt", "листок.txt"));
+    assert(!strcmp(file_delete("c", "notes"), "Папка не порожня") && !file_delete("c", "music") && !file_delete("c", "листок.txt"));
+    assert(file_delete("c", "листок.txt") && file_list("c", f, 20) == 2);
     puts("notes: ok");
     return 0;
 }

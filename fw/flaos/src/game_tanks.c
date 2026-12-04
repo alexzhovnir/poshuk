@@ -166,7 +166,7 @@ static void start(void)
 {
     if(!ground) ground = malloc(W * T * H * T * 2);
     if(!ground) {
-        game_over = "Не хватает памяти";
+        game_over = "Бракує пам’яті";
         return;
     }
     for(int y = 0; y < T; y++)          /* one tile of a forest, with holes */
@@ -482,7 +482,7 @@ static void play(void)
         if(!--over) {
             enter(TALLY, 0);
             ended = true;
-            if(!duel_state) game_over = "Конец"; /* games.c waits for Enter */
+            if(!duel_state) game_over = "Кінець"; /* games.c waits for Enter */
         }
     } else if(!n && ++won > S(2)) enter(TALLY, S(5));
 }
@@ -561,7 +561,7 @@ static void menu_enter(void)
         seed = rand() | 1;
         begin();
     } else if(duel_open(1, stage)) enter(SEARCH, 0);
-    else duel_error = "Нет сети";
+    else duel_error = "Немає мережі";
 }
 
 static void key(uint32_t k)
@@ -708,7 +708,7 @@ static void draw_panel(lv_layer_t *l)
         snprintf(s, sizeof s, "%d", lives[p]);
         ui_text(l, &font_mid, x + 32, 232 + p * 62, LV_TEXT_ALIGN_CENTER, C_TEXT, s);
     }
-    ui_text(l, &font_small, x + 32, 350, LV_TEXT_ALIGN_CENTER, C_DIM, "Ур.");
+    ui_text(l, &font_small, x + 32, 350, LV_TEXT_ALIGN_CENTER, C_DIM, "Рів.");
     snprintf(s, sizeof s, "%d", stage + 1);
     ui_text(l, &font_mid, x + 32, 370, LV_TEXT_ALIGN_CENTER, C_TEXT, s);
     ui_hint(l, x + 16, 446, C_AMBER, "Esc", LV_KEY_ESC);
@@ -725,36 +725,36 @@ static void draw_menu(lv_layer_t *l)
     char s[32];
     ui_text(l, &font_big, SCREEN_W / 2, 60, LV_TEXT_ALIGN_CENTER, C_AMBER, "Танчики");
     for(int i = 1; i < 4; i++) {
-        ui_text(l, &font_mid, 330, 130 + i * 44, LV_TEXT_ALIGN_LEFT, choice == i ? C_TEXT : C_DIM, i == 1 ? "1 игрок" : i == 2 ? "2 игрока" : "По сети");
+        ui_text(l, &font_mid, 330, 130 + i * 44, LV_TEXT_ALIGN_LEFT, choice == i ? C_TEXT : C_DIM, i == 1 ? "1 гравець" : i == 2 ? "2 гравці" : "Мережею");
         if(choice == i) tank_shape(l, 280, 128 + i * 44, RIGHT, 0, 0, 0, i == 1 ? 0xFFB13B : 0x7FE3C4, i == 1 ? 0x8A5A14 : 0x2C7A66);
     }
-    snprintf(s, sizeof s, "Уровень %d", stage + 1);
+    snprintf(s, sizeof s, "Рівень %d", stage + 1);
     ui_text(l, &font_mid, 330, 306, LV_TEXT_ALIGN_LEFT, C_TEXT, s);
-    ui_text(l, &font_ui, 520, 310, LV_TEXT_ALIGN_LEFT, C_DIM, "Влево и вправо меняют");
-    ui_text(l, &font_ui, SCREEN_W / 2, 354, LV_TEXT_ALIGN_CENTER, C_AMBER, choice == 3 ? "Стрелки, огонь — пробел или правый Shift" : "Игрок I: стрелки, огонь — пробел или правый Shift");
-    if(choice < 3) ui_text(l, &font_ui, SCREEN_W / 2, 382, LV_TEXT_ALIGN_CENTER, C_MINT, "Игрок II: W A S D, огонь — F");
+    ui_text(l, &font_ui, 520, 310, LV_TEXT_ALIGN_LEFT, C_DIM, "Стрілки вбік змінюють");
+    ui_text(l, &font_ui, SCREEN_W / 2, 354, LV_TEXT_ALIGN_CENTER, C_AMBER, choice == 3 ? "Стрілки, вогонь — пробіл або правий Shift" : "Гравець I: стрілки, вогонь — пробіл або правий Shift");
+    if(choice < 3) ui_text(l, &font_ui, SCREEN_W / 2, 382, LV_TEXT_ALIGN_CENTER, C_MINT, "Гравець II: W A S D, вогонь — F");
     if(duel_error) ui_text(l, &font_ui, SCREEN_W / 2, 400, LV_TEXT_ALIGN_CENTER, C_TEXT, duel_error);
-    int x = ui_hint(l, 250, 430, C_AMBER, "Enter: начать и пауза", LV_KEY_ENTER);
-    ui_hint(l, x, 430, C_DIM, "Esc: к играм", LV_KEY_ESC);
+    int x = ui_hint(l, 250, 430, C_AMBER, "Enter: почати й пауза", LV_KEY_ENTER);
+    ui_hint(l, x, 430, C_DIM, "Esc: до ігор", LV_KEY_ESC);
 }
 
 static void draw_search(lv_layer_t *l)
 {
-    ui_text(l, &font_big, SCREEN_W / 2, 90, LV_TEXT_ALIGN_CENTER, C_AMBER, "Ищу второго игрока");
-    ui_text(l, &font_ui, SCREEN_W / 2, 210, LV_TEXT_ALIGN_CENTER, C_TEXT, "Откройте «Танчики» на втором устройстве и выберите «По сети».");
-    ui_text(l, &font_ui, SCREEN_W / 2, 242, LV_TEXT_ALIGN_CENTER, C_DIM, "Оба устройства должны быть в одной сети Wi-Fi.");
-    int x = ui_hint(l, 270, 430, C_AMBER, "Enter: отмена", LV_KEY_ENTER);
-    ui_hint(l, x, 430, C_DIM, "Esc: к играм", LV_KEY_ESC);
+    ui_text(l, &font_big, SCREEN_W / 2, 90, LV_TEXT_ALIGN_CENTER, C_AMBER, "Шукаю другого гравця");
+    ui_text(l, &font_ui, SCREEN_W / 2, 210, LV_TEXT_ALIGN_CENTER, C_TEXT, "Відкрий «Танчики» на другому пристрої та вибери «Мережею».");
+    ui_text(l, &font_ui, SCREEN_W / 2, 242, LV_TEXT_ALIGN_CENTER, C_DIM, "Обидва пристрої мають бути в одній мережі Wi-Fi.");
+    int x = ui_hint(l, 270, 430, C_AMBER, "Enter: скасувати", LV_KEY_ENTER);
+    ui_hint(l, x, 430, C_DIM, "Esc: до ігор", LV_KEY_ESC);
 }
 
 static void draw_tally(lv_layer_t *l)
 {
     char s[64];
-    snprintf(s, sizeof s, ended ? "Игра окончена. Уровень %d" : "Уровень %d пройден", stage + 1);
+    snprintf(s, sizeof s, ended ? "Гру закінчено. Рівень %d" : "Рівень %d пройдено", stage + 1);
     ui_text(l, &font_mid, SCREEN_W / 2, 30, LV_TEXT_ALIGN_CENTER, C_AMBER, s);
     for(int p = 0; p < players; p++) {
         int mid = players == 1 ? SCREEN_W / 2 : 220 + p * 360, all = 0;
-        snprintf(s, sizeof s, "Игрок %s: %d", p ? "II" : "I", score[p]);
+        snprintf(s, sizeof s, "Гравець %s: %d", p ? "II" : "I", score[p]);
         ui_text(l, &font_mid, mid, 84, LV_TEXT_ALIGN_CENTER, p ? C_MINT : C_AMBER, s);
         for(int k = 0; k < KINDS; k++) {
             int y = 140 + k * 50;
@@ -765,11 +765,11 @@ static void draw_tally(lv_layer_t *l)
             ui_text(l, &font_mid, mid + 40, y + 2, LV_TEXT_ALIGN_LEFT, C_DIM, s);
             all += kills[p][k];
         }
-        snprintf(s, sizeof s, "Всего: %d", all);
+        snprintf(s, sizeof s, "Разом: %d", all);
         ui_text(l, &font_mid, mid, 350, LV_TEXT_ALIGN_CENTER, C_TEXT, s);
     }
-    int x = ui_hint(l, 270, 430, C_AMBER, ended ? "Enter: ещё раз" : "Enter: дальше", LV_KEY_ENTER);
-    ui_hint(l, x, 430, C_DIM, "Esc: к играм", LV_KEY_ESC);
+    int x = ui_hint(l, 270, 430, C_AMBER, ended ? "Enter: ще раз" : "Enter: далі", LV_KEY_ENTER);
+    ui_hint(l, x, 430, C_DIM, "Esc: до ігор", LV_KEY_ESC);
 }
 
 static void draw(lv_layer_t *l)
@@ -779,9 +779,9 @@ static void draw(lv_layer_t *l)
     if(phase == SEARCH) draw_search(l);
     if(phase == TALLY) draw_tally(l);
     if(phase == INTRO) {
-        snprintf(s, sizeof s, "Уровень %d", stage + 1);
+        snprintf(s, sizeof s, "Рівень %d", stage + 1);
         ui_text(l, &font_big, SCREEN_W / 2, 205, LV_TEXT_ALIGN_CENTER, C_AMBER, s);
-        if(duel_state) ui_text(l, &font_mid, SCREEN_W / 2, 280, LV_TEXT_ALIGN_CENTER, duel_me ? C_MINT : C_AMBER, duel_me ? "Ваш танк мятный" : "Ваш танк жёлтый");
+        if(duel_state) ui_text(l, &font_mid, SCREEN_W / 2, 280, LV_TEXT_ALIGN_CENTER, duel_me ? C_MINT : C_AMBER, duel_me ? "Твій танк м’ятний" : "Твій танк жовтий");
     }
     if(phase != PLAY || !ground) return;
     image(l, ground, LV_COLOR_FORMAT_RGB565, 2, 0, 0, W * T, H * T);
@@ -796,8 +796,8 @@ static void draw(lv_layer_t *l)
         if(booms[i].age) draw_boom(l, i);
     if(gift_time && (gift_time > S(5) || gift_time / 6 % 2)) draw_gift(l, gift, gift_x, gift_y);
     draw_panel(l);
-    if(over) sign(l, "Игра окончена");
-    else if(late) sign(l, "Жду второго игрока");
+    if(over) sign(l, "Гру закінчено");
+    else if(late) sign(l, "Чекаю на другого гравця");
     else if(paused) sign(l, "Пауза");
 }
 

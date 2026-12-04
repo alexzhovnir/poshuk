@@ -141,7 +141,7 @@ static int get(void *c, const char *url, int *h)
 
 static int ask(void *c, const uint8_t *t, uint16_t len, int fresh, int *h)
 {
-    answer = len == 6 && !memcmp(t, "\x8F\xE0\xA8\xA2\xA5\xE2", 6) ? "\x8F\xE0\xA8\xA2\xA5\xE2! 2 + 2 = 4" : "?"; /* Привет */
+    answer = len == 6 && !memcmp(t, "\x8F\xE0\xA8\xA2i\xE2", 6) ? "\x8F\xE0\xA8\xA2i\xE2! 2 + 2 = 4" : "?"; /* Привіт */
     *h = 1;
     return 0;
 }

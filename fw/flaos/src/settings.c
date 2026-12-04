@@ -15,7 +15,7 @@
 #define FILE_NAME "settings.txt"
 
 enum { SCREEN, BUTTONS, SOUND, WIFI, BLUETOOTH, BATTERY, SYSTEM, MODULE };
-static const char *const names[] = {"Экран", "Кнопки", "Звук", "Wi-Fi", "Bluetooth", "Батарея", "Система", "Модуль"};
+static const char *const names[] = {"Екран", "Кнопки", "Звук", "Wi-Fi", "Bluetooth", "Батарея", "Система", "Модуль"};
 
 /* A value is the number of the chosen option */
 static const struct {
@@ -24,10 +24,10 @@ static const struct {
     int count;
     const char *options[10];            /* none = a bar of 10% steps */
 } rows[] = {
-    {SCREEN, "bright", "Яркость", 10},
-    {SCREEN, "sleep", "Гасить экран, если не трогать", 4, {"Никогда", "1 мин", "5 мин", "10 мин"}},
-    {BUTTONS, "style", "Стиль", 6, {"Срез", "Прицел", "Клавиша", "Модуль", "Прибор", "Штрих"}},
-    {SOUND, "beep", "Сигнал таймера", 2, {"Выключен", "Включён"}},
+    {SCREEN, "bright", "Яскравість", 10},
+    {SCREEN, "sleep", "Гасити екран без дій", 4, {"Ніколи", "1 хв", "5 хв", "10 хв"}},
+    {BUTTONS, "style", "Стиль", 6, {"Зріз", "Приціл", "Клавіша", "Модуль", "Прилад", "Штрих"}},
+    {SOUND, "beep", "Сигнал таймера", 2, {"Вимкнено", "Увімкнено"}},
 };
 enum { BRIGHT, SLEEP, STYLE, BEEP, ROWS };
 static int value[ROWS] = {9, 2, STYLE_CUT, 1};
@@ -150,13 +150,13 @@ static void about(lv_layer_t *l)
         case WIFI:
         case BLUETOOTH: {
             bool on = sel == WIFI ? st.wifi : st.bluetooth;
-            pair(l, 0, "Состояние", on ? "Подключён" : "Выключен", on ? C_MINT : C_TEXT);
-            ui_text(l, &font_ui, X, TOP + 112, LV_TEXT_ALIGN_LEFT, C_DIM, sel == WIFI ? "Выбор сети появится на устройстве." : "Поиск устройств появится позже.");
+            pair(l, 0, "Стан", on ? "Під’єднано" : "Вимкнено", on ? C_MINT : C_TEXT);
+            ui_text(l, &font_ui, X, TOP + 112, LV_TEXT_ALIGN_LEFT, C_DIM, sel == WIFI ? "Вибір мережі з’явиться на пристрої." : "Пошук пристроїв з’явиться пізніше.");
             break;
         }
-        case MODULE: pair(l, 0, "Вставлен", st.module ? st.module : "Нет", C_MINT); break;
+        case MODULE: pair(l, 0, "Вставлено", st.module ? st.module : "Немає", C_MINT); break;
         case BATTERY:
-            if(st.battery < 0) snprintf(s, sizeof s, "Нет данных");
+            if(st.battery < 0) snprintf(s, sizeof s, "Немає даних");
             else snprintf(s, sizeof s, "%d%%", st.battery);
             pair(l, 0, "Заряд", s, C_TEXT);
             break;
@@ -164,13 +164,13 @@ static void about(lv_layer_t *l)
             uint64_t free, all;
             pair(l, 0, "flaOS", FLA_VERSION, C_TEXT);
             snprintf(s, sizeof s, "%dx%d", SCREEN_W, SCREEN_H);
-            pair(l, 1, "Экран", s, C_TEXT);
-            if(board_space(&free, &all)) snprintf(s, sizeof s, "свободно %d из %d ГБ", (int)(free / 1000000000), (int)(all / 1000000000));
-            else snprintf(s, sizeof s, "Нет");
-            pair(l, 2, "Карта памяти", s, C_TEXT);
+            pair(l, 1, "Екран", s, C_TEXT);
+            if(board_space(&free, &all)) snprintf(s, sizeof s, "вільно %d з %d ГБ", (int)(free / 1000000000), (int)(all / 1000000000));
+            else snprintf(s, sizeof s, "Немає");
+            pair(l, 2, "Карта пам’яті", s, C_TEXT);
             unsigned min = lv_tick_get() / 60000;
-            snprintf(s, sizeof s, "%u ч %u мин", min / 60, min % 60);
-            pair(l, 3, "Работает", s, C_TEXT);
+            snprintf(s, sizeof s, "%u год %u хв", min / 60, min % 60);
+            pair(l, 3, "Працює", s, C_TEXT);
         }
     }
 }
@@ -197,13 +197,13 @@ static void draw(lv_event_t *e)
     }
     if(!n) about(l);
 
-    int x = 16, y = ui_foot(l, C_AMBER, failed ? "Не сохранено: проверь карту памяти" : "");
-    if(row < 0 && n) x = ui_hint(l, x, y, C_DIM, "Enter: изменить", LV_KEY_ENTER);
+    int x = 16, y = ui_foot(l, C_AMBER, failed ? "Не збережено: перевір карту пам’яті" : "");
+    if(row < 0 && n) x = ui_hint(l, x, y, C_DIM, "Enter: змінити", LV_KEY_ENTER);
     if(row >= 0) {
-        x = ui_hint(l, x, y, C_DIM, "Влево", LV_KEY_LEFT);
-        x = ui_hint(l, x, y, C_DIM, "Вправо", LV_KEY_RIGHT);
+        x = ui_hint(l, x, y, C_DIM, "Ліворуч", LV_KEY_LEFT);
+        x = ui_hint(l, x, y, C_DIM, "Праворуч", LV_KEY_RIGHT);
     }
-    ui_hint(l, x, y, C_DIM, row < 0 ? "Esc: в меню" : "Esc: назад", LV_KEY_ESC);
+    ui_hint(l, x, y, C_DIM, row < 0 ? "Esc: до меню" : "Esc: назад", LV_KEY_ESC);
 }
 
 static void key(lv_event_t *e)

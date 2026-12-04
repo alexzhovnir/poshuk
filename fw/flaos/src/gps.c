@@ -35,21 +35,21 @@ static void draw(lv_event_t *e)
         snprintf(s, sizeof s, "%.5f°", gps.lat);
         line(l, 0, "Широта", s);
         snprintf(s, sizeof s, "%.5f°", gps.lon);
-        line(l, 1, "Долгота", s);
+        line(l, 1, "Довгота", s);
         snprintf(s, sizeof s, "%.0f м", gps.height);
-        line(l, 2, "Высота", s);
+        line(l, 2, "Висота", s);
         snprintf(s, sizeof s, "%.1f км/ч", gps.speed);
-        line(l, 3, "Скорость", s);
+        line(l, 3, "Швидкість", s);
         snprintf(s, sizeof s, "%d", gps.satellites);
-        line(l, 4, "Спутники", s);
-    } else ui_text(l, &font_mid, 16, BAR_H + 24, LV_TEXT_ALIGN_LEFT, C_TEXT, "Ищу спутники");
+        line(l, 4, "Супутники", s);
+    } else ui_text(l, &font_mid, 16, BAR_H + 24, LV_TEXT_ALIGN_LEFT, C_TEXT, "Шукаю супутники");
 
     for(int a = 0; a < 360; a += 10) {
         float x1 = CX + R * sinf(a * RAD), y1 = CY - R * cosf(a * RAD), in = a % 90 ? R - 8 : R - 18;
         ui_line(l, x1, y1, CX + R * sinf((a + 10) * RAD), CY - R * cosf((a + 10) * RAD), 1, C_LINE);
         ui_line(l, x1, y1, CX + in * sinf(a * RAD), CY - in * cosf(a * RAD), 2, C_FAR);
     }
-    ui_text(l, &font_ui, CX, CY - R + 22, LV_TEXT_ALIGN_CENTER, C_DIM, "С");
+    ui_text(l, &font_ui, CX, CY - R + 22, LV_TEXT_ALIGN_CENTER, C_DIM, "Пн");
     if(known && saved) {
         double north = (to_lat - gps.lat) * 111195, east = remainder(to_lon - gps.lon, 360) * 111195 * cos(gps.lat * RAD); /* m, fine for a walk */
         double far = hypot(north, east), a = atan2(east, north);
@@ -60,10 +60,10 @@ static void draw(lv_event_t *e)
         snprintf(s, sizeof s, far < 1000 ? "%.0f м" : "%.1f км", far < 1000 ? far : far / 1000);
         ui_text(l, &font_mid, CX, CY + 10, LV_TEXT_ALIGN_CENTER, C_TEXT, s);
         ui_text(l, &font_ui, CX, CY + 44, LV_TEXT_ALIGN_CENTER, C_DIM, "до точки");
-    } else ui_text(l, &font_ui, CX, CY - 10, LV_TEXT_ALIGN_CENTER, C_DIM, "Точки нет");
+    } else ui_text(l, &font_ui, CX, CY - 10, LV_TEXT_ALIGN_CENTER, C_DIM, "Точки немає");
     int x = 16, y = ui_foot(l, C_AMBER, error ? error : mod_note);
-    if(known) x = ui_hint(l, x, y, C_DIM, "Enter: запомнить место", LV_KEY_ENTER);
-    ui_hint(l, x, y, C_DIM, "Esc: в меню", LV_KEY_ESC);
+    if(known) x = ui_hint(l, x, y, C_DIM, "Enter: запам’ятати місце", LV_KEY_ENTER);
+    ui_hint(l, x, y, C_DIM, "Esc: до меню", LV_KEY_ESC);
 }
 
 static void tick(lv_timer_t *t)
@@ -81,7 +81,7 @@ static void key(lv_event_t *e)
     to_lat = gps.lat;
     to_lon = gps.lon;
     snprintf(s, sizeof s, "%.6f %.6f", to_lat, to_lon);
-    if(!board_card() || !note_save(board_card(), file, s)) error = "Не сохранено";
+    if(!board_card() || !note_save(board_card(), file, s)) error = "Не збережено";
     lv_obj_invalidate(view);
 }
 

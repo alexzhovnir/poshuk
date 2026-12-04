@@ -42,7 +42,7 @@ static void spawn(void)
     rot = 0;
     px = 3;
     py = -1;
-    if(!fits(rot, px, py)) game_over = "Места нет.";
+    if(!fits(rot, px, py)) game_over = "Місця немає.";
 }
 
 static void start(void)
@@ -109,13 +109,13 @@ static void draw(lv_layer_t *l)
     ui_rect(l, X, Y, W * CELL, H * CELL, C_BACK);
     for(int i = 0; i < W * H; i++)
         if(field[i / W][i % W]) box(l, X + i % W * CELL, Y + i / W * CELL, field[i / W][i % W]);
-    ui_text(l, &font_ui, X + W * CELL + 40, Y + 10, LV_TEXT_ALIGN_LEFT, C_DIM, "Дальше");
+    ui_text(l, &font_ui, X + W * CELL + 40, Y + 10, LV_TEXT_ALIGN_LEFT, C_DIM, "Далі");
     for(int i = 0; i < 16; i++) {
         if(cell(piece, rot, i % 4, i / 4) && py + i / 4 >= 0) box(l, X + (px + i % 4) * CELL, Y + (py + i / 4) * CELL, 1 + piece % 3);
         if(cell(next, 0, i % 4, i / 4)) box(l, X + W * CELL + 40 + i % 4 * CELL, Y + 40 + i / 4 * CELL, 1 + next % 3);
     }
-    snprintf(s, sizeof s, "Линии: %d", lines);
+    snprintf(s, sizeof s, "Лінії: %d", lines);
     ui_text(l, &font_ui, X + W * CELL + 40, Y + 140, LV_TEXT_ALIGN_LEFT, C_DIM, s);
 }
 
-const game_t game_blocks = {"blocks", "Блоки", "Вверх: повернуть   Пробел: бросить", start, tick, key, draw, NULL};
+const game_t game_blocks = {"blocks", "Блоки", "Вгору: повернути   Пробіл: кинути", start, tick, key, draw, NULL};

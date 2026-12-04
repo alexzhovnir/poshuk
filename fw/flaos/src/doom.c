@@ -55,7 +55,7 @@ static void run(lv_timer_t *t)
         if(WIFEXITED(status) && !WEXITSTATUS(status)) games();          /* Quit Game in the menu */
         else {
             bool net = WIFEXITED(status) && WEXITSTATUS(status) == 2;
-            snprintf(error, sizeof error, "%s%.180s", net ? "" : "Doom остановился. ", WIFEXITED(status) ? io->message : "");
+            snprintf(error, sizeof error, "%s%.180s", net ? "" : "Doom зупинився. ", WIFEXITED(status) ? io->message : "");
             GRAB(false);
             lv_obj_invalidate(view);
         }
@@ -89,8 +89,8 @@ static void draw(lv_event_t *e)
     lv_layer_t *l = lv_event_get_layer(e);
     if(*error || !shown) {
         ui_rect(l, 0, 0, SCREEN_W, SCREEN_H, C_BACK);
-        ui_text(l, &font_mid, 16, 16, LV_TEXT_ALIGN_LEFT, C_TEXT, *error ? error : waits ? "Ищу второго игрока. Ему нужна та же строка в Играх." : "Загружаю Doom");
-        ui_hint(l, 16, SCREEN_H - 30, C_DIM, "Esc: к играм", LV_KEY_ESC);
+        ui_text(l, &font_mid, 16, 16, LV_TEXT_ALIGN_LEFT, C_TEXT, *error ? error : waits ? "Шукаю другого гравця. Йому потрібен той самий рядок." : "Завантажую Doom");
+        ui_hint(l, 16, SCREEN_H - 30, C_DIM, "Esc: до ігор", LV_KEY_ESC);
         return;
     }
     image.data = (const uint8_t *)io->picture[io->frame & 1];
@@ -98,11 +98,11 @@ static void draw(lv_event_t *e)
     lv_draw_image_dsc_init(&d);
     d.src = &image;
     lv_draw_image(l, &d, &(lv_area_t){0, 0, DOOM_W - 1, DOOM_H - 1});
-    if(waits) ui_text(l, &font_mid, SCREEN_W / 2, 60, LV_TEXT_ALIGN_CENTER, C_AMBER, "Жду второго игрока");
+    if(waits) ui_text(l, &font_mid, SCREEN_W / 2, 60, LV_TEXT_ALIGN_CENTER, C_AMBER, "Чекаю на другого гравця");
     if(!help) return;
     ui_rect(l, 0, 0, SCREEN_W, HELP_H, C_BAR);
-    ui_text(l, &font_ui, 12, 5, LV_TEXT_ALIGN_LEFT, C_TEXT, "WASD, мышь: огонь и двери, 1-7: оружие, Tab: карта, Esc: меню");
-    ui_hint(l, SCREEN_W - 106, 5, C_AMBER, "F12: выход", HINT);
+    ui_text(l, &font_ui, 12, 5, LV_TEXT_ALIGN_LEFT, C_TEXT, "WASD, миша: вогонь і двері, 1-7: зброя, Tab: карта, Esc: меню");
+    ui_hint(l, SCREEN_W - 106, 5, C_AMBER, "F12: вихід", HINT);
 }
 
 static void key(lv_event_t *e)
@@ -207,9 +207,9 @@ const char *doom_load(const char *dir, const char *name, int two)
         fread(mark, 1, 4, f);
         fclose(f);
     }
-    if(memcmp(mark, "IWAD", 4)) return memcmp(mark, "PWAD", 4) ? "Это не игра Doom" : "Это дополнение, а не вся игра";
+    if(memcmp(mark, "IWAD", 4)) return memcmp(mark, "PWAD", 4) ? "Це не гра Doom" : "Це доповнення, а не вся гра";
     int file = mkstemp(tmp);            /* the memory for both */
-    if(file < 0) return "Не хватает памяти";
+    if(file < 0) return "Бракує пам’яті";
     unlink(tmp);
     io = ftruncate(file, sizeof *io) ? MAP_FAILED : mmap(NULL, sizeof *io, PROT_READ | PROT_WRITE, MAP_SHARED, file, 0);
     posix_spawn_file_actions_t a;
@@ -223,7 +223,7 @@ const char *doom_load(const char *dir, const char *name, int two)
         if(io != MAP_FAILED) munmap(io, sizeof *io);
         io = NULL;
         pid = 0;
-        return "Doom не запустился";
+        return "Doom не запустився";
     }
     *error = 0;
     sys_open(&app);

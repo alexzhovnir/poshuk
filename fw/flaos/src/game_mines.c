@@ -64,12 +64,12 @@ static void dig(int c)
         }
     if(field[c] & MINE) {
         field[c] |= OPEN;
-        game_over = "Мина!";
+        game_over = "Міна!";
         return;
     }
     flood(c);
     game_score = opened;
-    if(opened == W * H - MINES) game_over = "Поле чистое!";
+    if(opened == W * H - MINES) game_over = "Поле чисте!";
 }
 
 static void key(uint32_t k)
@@ -104,4 +104,4 @@ static void draw(lv_layer_t *l)
     }
 }
 
-const game_t game_mines = {"mines", "Сапёр", "Enter: открыть   Пробел: флажок", start, NULL, key, draw, click};
+const game_t game_mines = {"mines", "Сапер", "Enter: відкрити   Пробіл: прапорець", start, NULL, key, draw, click};

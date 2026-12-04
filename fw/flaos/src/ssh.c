@@ -49,7 +49,7 @@ static void over(const char *why)
     phase = OVER;
     say("\033[?1049l\0337\033[r\0338\033[?25h\033[0m\r\n\033[33m");
     say(why);
-    say(". Enter: в консоль\033[0m");
+    say(". Enter: до консолі\033[0m");
 }
 
 static void call(const char *password)
@@ -88,12 +88,12 @@ static void ask_trust(void)
     b->ssh_key(b->ctx, handle, SVC_KEYOP_READ, print, &known);
     phase = TRUST;
     if(known == SVC_KEY_CHANGED)
-        say("\r\n\033[31mКлюч этого сервера изменился.\033[0m\r\n"
-            "Если сервер не переустанавливали, это может быть чужой компьютер.\r\n");
-    else say("\r\nПервое подключение к этому серверу.\r\n");
-    say("Отпечаток ключа: ");
+        say("\r\n\033[31mКлюч цього сервера змінився.\033[0m\r\n"
+            "Якщо сервер не перевстановлювали, це може бути чужий комп’ютер.\r\n");
+    else say("\r\nПерше під’єднання до цього сервера.\r\n");
+    say("Відбиток ключа: ");
     say(print);
-    say("\r\nПодключиться? Напиши «да»: ");
+    say("\r\nПід’єднатися? Напиши «так»: ");
 }
 
 static void poll(lv_timer_t *tm)
@@ -120,9 +120,9 @@ static void poll(lv_timer_t *tm)
         if(code == SVC_E_AUTH) {
             hang_up();
             phase = PASSWORD;
-            say(tried ? "Пароль не подходит. Пароль: " : "Пароль: ");
+            say(tried ? "Пароль не підходить. Пароль: " : "Пароль: ");
         } else if(code) over(net_reason(code));
-        else if(st.state == SVC_ST_EOF && !got) over("Соединение закрыто");
+        else if(st.state == SVC_ST_EOF && !got) over("З’єднання закрито");
     }
     static int shown;                   /* the footer tells about it */
     if(shown != phase) lv_obj_invalidate(view);
@@ -141,10 +141,10 @@ static void answer(void)
     say("\r\n");
     if(phase == PASSWORD) {
         call(line);
-    } else if(!strcmp(line, "да") || !strcmp(line, "Да") || !strcmp(line, "yes")) {
+    } else if(!strcmp(line, "так") || !strcmp(line, "Так") || !strcmp(line, "yes")) {
         phase = CONNECT;
         b->ssh_key(b->ctx, handle, SVC_KEYOP_ACCEPT, NULL, NULL);
-    } else over("Не подключаюсь");
+    } else over("Не під’єднуюся");
     memset(line, 0, sizeof line);
 }
 
@@ -212,8 +212,8 @@ static void draw(lv_event_t *e)
     }
     int y = TERM_H * LINE_H;
     ui_rect(l, 0, y, SCREEN_W, SCREEN_H - y, C_BAR);
-    int x = ui_hint(l, 10, y, C_DIM, "F12: свернуть", KEY_F(12));
-    ui_hint(l, x, y, C_DIM, "Shift+F12: отключить", KEY_HANG_UP);
+    int x = ui_hint(l, 10, y, C_DIM, "F12: згорнути", KEY_F(12));
+    ui_hint(l, x, y, C_DIM, "Shift+F12: від’єднати", KEY_HANG_UP);
     char s[48];
     if(back) snprintf(s, sizeof s, "Назад на %d", back);
     else snprintf(s, sizeof s, "%.40s", name);
@@ -226,7 +226,7 @@ static void type(uint32_t k)
 {
     int n = strlen(line);
     if(k == LV_KEY_ENTER && n) answer();
-    else if(k == LV_KEY_ESC || k == KEY_CTRL('C')) over("Отменено");
+    else if(k == LV_KEY_ESC || k == KEY_CTRL('C')) over("Скасовано");
     else if(k == LV_KEY_BACKSPACE && n) {
         int from = text_prev(line, n);
         memset(line + from, 0, n - from);
@@ -250,7 +250,7 @@ static void key(lv_event_t *e)
     lv_event_stop_processing(e);        /* Esc belongs to the server */
     if(k == KEY_F(12)) to_console();
     else if(k == KEY_HANG_UP) {
-        if(phase != OVER) over("Отключено");
+        if(phase != OVER) over("Від’єднано");
         else to_console();
     } else if(k == KEY_OLDER || k == KEY_NEWER) {
         back = LV_CLAMP(0, back + (k == KEY_OLDER ? TERM_H - 4 : 4 - TERM_H), term_back(&t));
@@ -297,9 +297,9 @@ static const char *parse(const char *to)
 {
     const char *at = strrchr(to, '@'), *colon = at ? strchr(at, ':') : NULL;
     size_t u = at ? at - to : 0, h = at ? colon ? (size_t)(colon - at - 1) : strlen(at + 1) : 0;
-    if(!u || !h || u >= sizeof user || h >= sizeof host || strchr(to, ' ')) return "Напиши так: ssh имя@сервер";
+    if(!u || !h || u >= sizeof user || h >= sizeof host || strchr(to, ' ')) return "Напиши так: ssh ім’я@сервер";
     port = colon ? atoi(colon + 1) : 22;
-    if(port < 1 || port > 65535) return "Неверный порт";
+    if(port < 1 || port > 65535) return "Неправильний порт";
     snprintf(user, sizeof user, "%.*s", (int)u, to);
     snprintf(host, sizeof host, "%.*s", (int)h, at + 1);
     snprintf(name, sizeof name, port == 22 ? "%s@%s" : "%s@%s:%d", user, host, port);
@@ -313,12 +313,12 @@ void ssh_start(const char *to, void (*out)(const char *))
     static char text[4096];
     char s[400];
     if(phase != OFF) {                  /* one connection at a time */
-        if(*to) out("Сначала отключись от прошлого сервера: ssh, потом Shift+F12");
+        if(*to) out("Спершу від’єднайся від минулого сервера: ssh, потім Shift+F12");
         else sys_open(&app);
         return;
     }
     if(!b || !b->ssh_open) {
-        out("SSH здесь не работает");
+        out("SSH тут не працює");
         return;
     }
     int want = *to && !to[strspn(to, "0123456789")] ? atoi(to) : 0, n = 0;
@@ -330,8 +330,8 @@ void ssh_start(const char *to, void (*out)(const char *))
             snprintf(s, sizeof s, "%d  %.380s", ++n, p);
             out(s);
         }
-        if(!want) out(n ? "Подключиться: ssh 1" : "Напиши так: ssh имя@сервер");
-        if(want > n) out("Нет такого номера. Список: ssh");
+        if(!want) out(n ? "Під’єднатися: ssh 1" : "Напиши так: ssh ім’я@сервер");
+        if(want > n) out("Немає такого номера. Список: ssh");
         if(!want || want > n) return;
     }
     if((error = parse(to))) {
@@ -340,7 +340,7 @@ void ssh_start(const char *to, void (*out)(const char *))
     }
     t.reply = send;
     term_reset(&t);
-    say("Подключаюсь к ");
+    say("Під’єднуюся до ");
     say(name);
     say("\r\n");
     call("");

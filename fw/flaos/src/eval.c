@@ -31,13 +31,13 @@ static double value(bool *percent)
         at++;
         v = sum();
         if(next() == ')') at++;
-        else error = "Не хватает скобки";
+        else error = "Бракує дужки";
     } else if(isdigit((unsigned char)c) || c == '.') {
         char *end;
         v = strtod(at, &end);
-        if(end == at) error = "Не понимаю";
+        if(end == at) error = "Не розумію";
         at = end;
-    } else error = "Не понимаю";
+    } else error = "Не розумію";
     while(!error && next() == '%') {
         at++;
         v /= 100;
@@ -53,7 +53,7 @@ static double product(bool *percent)
         bool p, times = *at++ == '*';
         double b = value(&p);
         *percent = false;
-        if(!times && b == 0 && !error) error = "На ноль делить нельзя";
+        if(!times && b == 0 && !error) error = "На нуль ділити не можна";
         v = times ? v * b : v / b;
     }
     return v;
@@ -75,15 +75,15 @@ static double sum(void)
 const char *eval(const char *expression, char *out, size_t size)
 {
     char text[256];
-    if(strlen(expression) >= sizeof text) return "Слишком длинно";
+    if(strlen(expression) >= sizeof text) return "Задовго";
     strcpy(text, expression);
     for(char *p = text; *p; p++)
         if(*p == ',') *p = '.';
     at = text;
     error = NULL;
     double v = sum();
-    if(!error && next()) error = "Не понимаю";
-    if(!error && !isfinite(v)) error = "Слишком большое число";
+    if(!error && next()) error = "Не розумію";
+    if(!error && !isfinite(v)) error = "Завелике число";
     if(error) return error;
     snprintf(out, size, "%.12g", v == 0 ? 0 : v); /* no -0 */
     for(char *p = out; *p; p++)

@@ -16,17 +16,17 @@ static void is(const char *raw, const char *want)
 int main(void)
 {
     is("", "");
-    is("Привет\r\nмир", "Привет\nмир");
+    is("Привіт\r\nмир", "Привіт\nмир");
     is("\xEF\xBB\xBFтекст", "текст");
-    is("\xCF\xF0\xE8\xE2\xE5\xF2 \x97 \xB8", "Привет — ё");                     /* Windows-1251 */
-    is("“да” ’ é", "\"да\" ' ?");
-    is("<?xml?><FictionBook><description><p>нет</p></description><body><title><p>Глава</p></title>\n <p>Раз &amp; <i>два</i>\n три&#33;</p></body>"
-       "<binary id=\"a\">QUJD</binary></FictionBook>", "  Глава\n\n  Раз & два три!\n");
-    is("<FictionBook><p>обрыв</p><bin", "  обрыв\n");
-    is("<FictionBook><description>обрыв", "");
+    is("\xCF\xF0\xE8\xE2\xB3\xF2 \x97 \xBF\xAA\xB4", "Привіт — їЄґ");                     /* Windows-1251 */
+    is("“так” ’ é", "\"так\" ' ?");
+    is("<?xml?><FictionBook><description><p>ні</p></description><body><title><p>Розділ</p></title>\n <p>Раз &amp; <i>два</i>\n три&#33;</p></body>"
+       "<binary id=\"a\">QUJD</binary></FictionBook>", "  Розділ\n\n  Раз & два три!\n");
+    is("<FictionBook><p>обрив</p><bin", "  обрив\n");
+    is("<FictionBook><description>обрив", "");
     is("<FictionBook>a&#", "a&#");
 
-    const char *t = "один два три\nчетыре\n\nпять шесть семь восемь";
+    const char *t = "один два три\nчотири\n\nп’ять шість сім вісім";
     int rows[32], n = 0, next, at = 0;
     for(;; at += next) {
         rows[n++] = at;

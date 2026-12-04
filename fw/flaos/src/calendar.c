@@ -93,7 +93,7 @@ static void draw(lv_event_t *e)
         edit_draw(l);
         return;
     }
-    static const char *const week[] = {"Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"};
+    static const char *const week[] = {"Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"};
     char s[64];
     time_t now = time(NULL);
     struct tm t = *localtime(&now);
@@ -120,15 +120,15 @@ static void draw(lv_event_t *e)
         ui_text(l, &font_mono, SIDE_X, GRID_Y + i * 27, LV_TEXT_ALIGN_LEFT, C_TEXT, row);
     }
     int y = ui_foot(l, C_AMBER, error ? error : ""), x = 16;
-    x = ui_hint(l, x, y, C_DIM, busy[day.tm_mday] ? "Enter: изменить" : "Enter: записать", LV_KEY_ENTER);
-    x = ui_hint(l, x, y, C_DIM, "PgUp: раньше", KEY_PGUP);
-    x = ui_hint(l, x, y, C_DIM, "PgDn: позже", KEY_PGDN);
-    ui_hint(l, x, y, C_DIM, "Home: сегодня", LV_KEY_HOME);
+    x = ui_hint(l, x, y, C_DIM, busy[day.tm_mday] ? "Enter: змінити" : "Enter: записати", LV_KEY_ENTER);
+    x = ui_hint(l, x, y, C_DIM, "PgUp: раніше", KEY_PGUP);
+    x = ui_hint(l, x, y, C_DIM, "PgDn: пізніше", KEY_PGDN);
+    ui_hint(l, x, y, C_DIM, "Home: сьогодні", LV_KEY_HOME);
 }
 
 static void open(void)
 {
-    error = board_card() ? edit_open(dir(), file(day.tm_mday)) : "Вставь карту памяти";
+    error = board_card() ? edit_open(dir(), file(day.tm_mday)) : "Встав карту пам’яті";
 }
 
 static void key(lv_event_t *e)

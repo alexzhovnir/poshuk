@@ -10,8 +10,8 @@
 #define H    194
 
 static const struct { const char *name, *format; float span; } kinds[6] = { /* span = the least height of the graph */
-    {"Температура", "%.1f°", 2}, {"Влажность", "%.0f%%", 10}, {"Давление", "%.0f мм", 4},
-    {"Свет", "%.0f лк", 100}, {"Наклон вбок", "%.0f°", 10}, {"Наклон вперёд", "%.0f°", 10},
+    {"Температура", "%.1f°", 2}, {"Вологість", "%.0f%%", 10}, {"Тиск", "%.0f мм", 4},
+    {"Світло", "%.0f лк", 100}, {"Нахил убік", "%.0f°", 10}, {"Нахил уперед", "%.0f°", 10},
 };
 static lv_obj_t *view;
 static lv_timer_t *timer;
@@ -41,7 +41,7 @@ static void draw(lv_event_t *e)
             ui_line(l, x + 14 + (k - 1) * step, y + 130 - (a - mid) / span * 90, x + 14 + k * step, y + 130 - (b - mid) / span * 90, 2, C_AMBER);
         }
     }
-    ui_hint(l, 16, ui_foot(l, C_AMBER, count ? mod_note : "Датчики не отвечают"), C_DIM, "Esc: в меню", LV_KEY_ESC);
+    ui_hint(l, 16, ui_foot(l, C_AMBER, count ? mod_note : "Датчики не відповідають"), C_DIM, "Esc: до меню", LV_KEY_ESC);
 }
 
 static void tick(lv_timer_t *t)

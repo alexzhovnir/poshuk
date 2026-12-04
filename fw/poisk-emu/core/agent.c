@@ -251,9 +251,9 @@ static void event(AgentChat *a, const char *p, const char *e, AgentOut out, void
         const char *r = member(member(p, e, "delta"), e, "stop_reason");
         if (is(r, e, "refusal")) {
             a->refused = 1;
-            note("\\n[Модель отказалась отвечать]", out, ctx);
+            note("\\n[Модель відмовилася відповідати]", out, ctx);
         } else if (is(r, e, "max_tokens")) {
-            note("\\n[Ответ обрезан: слишком длинный]", out, ctx);
+            note("\\n[Відповідь обрізано: задовга]", out, ctx);
         }
     } else if (is(type, e, "message_stop")) {
         a->done = 1;

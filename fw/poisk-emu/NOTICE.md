@@ -1,4 +1,4 @@
-# Чужой код и данные
+# Чужий код і дані
 
 The emulator's code is our own. Some logic and tables follow these sources:
 

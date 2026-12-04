@@ -96,8 +96,8 @@ static void enter(void)
         case SHELL_SSH: ssh_start(arg, out); break;
         case SHELL_RUN: {
             const app_t *a = sys_find(arg);
-            if(!a) out("Нет такого приложения");
-            else if(!a->open) out("Приложение ещё не готово");
+            if(!a) out("Немає такого застосунку");
+            else if(!a->open) out("Застосунок ще не готовий");
             else sys_open(a);
             break;
         }
@@ -136,7 +136,7 @@ void console_open(lv_obj_t *body)
     if(!total) out("flaOS " FLA_VERSION ". Список команд: help");
     if(ssh_server()) {
         char s[128];
-        snprintf(s, sizeof s, "Подключён %.60s. Вернуться: ssh", ssh_server());
+        snprintf(s, sizeof s, "Під’єднано %.60s. Повернутися: ssh", ssh_server());
         out(s);
     }
     view = sys_canvas(body, draw, key, NULL);

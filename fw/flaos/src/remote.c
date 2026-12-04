@@ -12,9 +12,9 @@
 #define TOP  (BAR_H + 52)
 
 static const char *const names[ROWS * COLS] = {
-    "Питание", "Громче", "Вверх", "Канал +", "Источник",
-    "Без звука", "Влево", "OK", "Вправо", "Меню",
-    "Назад", "Тише", "Вниз", "Канал -", "Домой",
+    "Живлення", "Гучніше", "Вгору", "Канал +", "Джерело",
+    "Без звуку", "Ліворуч", "OK", "Праворуч", "Меню",
+    "Назад", "Тише", "Вниз", "Канал -", "Додому",
 };
 static const struct { const char *name; ir_t protocol; uint8_t address, code[ROWS * COLS]; } sets[] = {
     {"Samsung", IR_SAMSUNG, 0x07, {0x02, 0x07, 0x60, 0x12, 0x01, 0x0F, 0x65, 0x68, 0x62, 0x1A, 0x58, 0x0B, 0x61, 0x10, 0x79}},
@@ -22,13 +22,13 @@ static const struct { const char *name; ir_t protocol; uint8_t address, code[ROW
 };
 static lv_obj_t *view;
 static int set, sel;
-static char status[64];
+static char status[96];
 
 static void draw(lv_event_t *e)
 {
     lv_layer_t *l = lv_event_get_layer(e);
     char s[48];
-    snprintf(s, sizeof s, "Телевизор %s", sets[set].name);
+    snprintf(s, sizeof s, "Телевізор %s", sets[set].name);
     ui_text(l, &font_mid, 16, BAR_H + 10, LV_TEXT_ALIGN_LEFT, C_TEXT, s);
     ui_text(l, &font_ui, SCREEN_W - 20, BAR_H + 14, LV_TEXT_ALIGN_RIGHT, C_MINT, status);
     for(int i = 0; i < ROWS * COLS; i++) {
@@ -37,15 +37,15 @@ static void draw(lv_event_t *e)
         ui_text(l, &font_ui, x + W / 2 - 2, y + H / 2 - 14, LV_TEXT_ALIGN_CENTER, i == sel ? c : C_TEXT, names[i]);
     }
     int x = 16, y = ui_foot(l, C_AMBER, mod_note);
-    x = ui_hint(l, x, y, C_DIM, "Enter: нажать", LV_KEY_ENTER);
-    x = ui_hint(l, x, y, C_DIM, "PgDn: другой телевизор", KEY_PGDN);
-    ui_hint(l, x, y, C_DIM, "Esc: в меню", LV_KEY_ESC);
+    x = ui_hint(l, x, y, C_DIM, "Enter: натиснути", LV_KEY_ENTER);
+    x = ui_hint(l, x, y, C_DIM, "PgDn: інший телевізор", KEY_PGDN);
+    ui_hint(l, x, y, C_DIM, "Esc: до меню", LV_KEY_ESC);
 }
 
 static void send(void)
 {
     bool ok = mod_ir(sets[set].protocol, sets[set].address, sets[set].code[sel]);
-    snprintf(status, sizeof status, "%s: %s", names[sel], ok ? *mod_note ? "сигнал не послан, это пример" : "послано" : "не послано");
+    snprintf(status, sizeof status, "%s: %s", names[sel], ok ? *mod_note ? "сигнал не надіслано, приклад" : "надіслано" : "не надіслано");
 }
 
 static void key(lv_event_t *e)

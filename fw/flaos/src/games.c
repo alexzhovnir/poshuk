@@ -122,15 +122,15 @@ static void draw(lv_event_t *e)
             ui_list_row(l, &list, i, C_TEXT, games[i]->name, s);
         }
         for(int i = COUNT; i < list.count; i++) {
-            static const char *const how[] = {"", ": вдвоём по сети", ": дуэль по сети"};
+            static const char *const how[] = {"", ": удвох мережею", ": дуель мережею"};
             const file_t *f = &carts[i - COUNT];
             bool wad = is(f->name, ".wad");
             snprintf(s, sizeof s, "%.*s%s", (int)LV_MIN(strlen(f->name) - 4, sizeof s - 40), f->name, wad ? how[f->size] : "");
             ui_list_row(l, &list, i, C_TEXT, s, wad ? "" : "NES");
         }
-        y = ui_foot(l, error ? C_AMBER : C_DIM, error ? error : "Игры с карты: папки nes и doom");
-        x = ui_hint(l, x, y, C_DIM, "Enter: играть", LV_KEY_ENTER);
-        ui_hint(l, x, y, C_DIM, "Esc: в меню", LV_KEY_ESC);
+        y = ui_foot(l, error ? C_AMBER : C_DIM, error ? error : "Ігри з карти: папки nes і doom");
+        x = ui_hint(l, x, y, C_DIM, "Enter: грати", LV_KEY_ENTER);
+        ui_hint(l, x, y, C_DIM, "Esc: до меню", LV_KEY_ESC);
         return;
     }
     game->draw(l);
@@ -139,9 +139,9 @@ static void draw(lv_event_t *e)
     y = ui_foot(l, C_TEXT, s);
     if(game_over) {
         x = ui_hint(l, x, y, C_AMBER, game_over, 0);
-        x = ui_hint(l, x, y, C_AMBER, "Enter: ещё раз", LV_KEY_ENTER);
+        x = ui_hint(l, x, y, C_AMBER, "Enter: ще раз", LV_KEY_ENTER);
     } else x = ui_hint(l, x, y, C_DIM, game->hint, 0);
-    ui_hint(l, x, y, C_DIM, "Esc: к играм", LV_KEY_ESC);
+    ui_hint(l, x, y, C_DIM, "Esc: до ігор", LV_KEY_ESC);
 }
 
 static void key(lv_event_t *e)

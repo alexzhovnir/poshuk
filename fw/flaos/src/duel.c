@@ -90,7 +90,7 @@ static void in(void)
         if(!p.to) continue;
         heard = duel_ms();
         if(p.count == BYE) {
-            end("Второй игрок вышел");
+            end("Другий гравець вийшов");
             return;
         }
         for(int k = SENT - 1; k >= 0; k--) {
@@ -100,7 +100,7 @@ static void in(void)
             count[1]++;
         }
         if(p.count && p.turn < turn && p.turn + RING > turn && p.sum != sums[p.turn % RING]) {
-            end("Игры на устройствах разошлись");
+            end("Ігри на пристроях розійшлися");
             return;
         }
     }
@@ -121,7 +121,7 @@ bool duel_turn(uint64_t (*input)(void), uint32_t sum, uint64_t pads[2])
     in();
     if(duel_state != DUEL_PLAY) return false;
     if(since(heard) > 10000) {
-        end("Связь потеряна");
+        end("Зв’язок утрачено");
         return false;
     }
     sums[turn % RING] = sum;

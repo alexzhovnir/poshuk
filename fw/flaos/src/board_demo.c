@@ -7,7 +7,7 @@
 #include <time.h>
 #include <unistd.h>
 
-const char mod_note[] = "Пример: модуля нет";
+const char mod_note[] = "Приклад: модуля немає";
 
 bool mod_gps(gps_t *g)
 {
@@ -43,7 +43,7 @@ static const char *air(void)
 const char *mod_radio_name(void)
 {
     static char name[24];
-    snprintf(name, sizeof name, "Поиск-%d", (int)getpid() % 1000);
+    snprintf(name, sizeof name, "Пошук-%d", (int)getpid() % 1000);
     return name;
 }
 

@@ -26,7 +26,7 @@ static void list(const char *path, void (*out)(const char *))
 {
     DIR *d = opendir(path);
     if(!d) {
-        out("Нет такой папки");
+        out("Немає такої папки");
         return;
     }
     char *names[MAX_FILES];
@@ -51,8 +51,8 @@ static void list(const char *path, void (*out)(const char *))
         out(names[i]);
         free(names[i]);
     }
-    if(!n) out("Пусто");
-    if(more) out("Показаны не все файлы");
+    if(!n) out("Порожньо");
+    if(more) out("Показано не всі файли");
 }
 
 static void show(const char *path, void (*out)(const char *))
@@ -60,7 +60,7 @@ static void show(const char *path, void (*out)(const char *))
     struct stat st;
     FILE *f = stat(path, &st) || S_ISDIR(st.st_mode) ? NULL : fopen(path, "rb");
     if(!f) {
-        out("Нет такого файла");
+        out("Немає такого файлу");
         return;
     }
     char *text = malloc(MAX_SHOW + 1);
@@ -73,9 +73,9 @@ static void show(const char *path, void (*out)(const char *))
         while(n && (text[n - 1] == '\n' || text[n - 1] == '\r')) n--;
         text[n] = 0;
         out(text);
-        if(more) out("... показано начало файла");
+        if(more) out("... показано початок файлу");
         free(text);
-    } else out("Не хватает памяти");
+    } else out("Бракує пам’яті");
     fclose(f);
 }
 
@@ -91,24 +91,24 @@ shell_t shell_run(const char *card, const char *line, void (*out)(const char *),
     snprintf(cmd, sizeof cmd, "%.*s", n < sizeof cmd ? (int)n : 0, line);
 
     if(!strcmp(cmd, "help")) {
-        out("ls [папка]    файлы на карте\n"
-            "cat файл      показать текст\n"
-            "run имя       открыть приложение\n"
-            "ssh сервер    командная строка другого компьютера\n"
-            "clear         очистить экран\n"
-            "exit          в меню");
+        out("ls [папка]    файли на карті\n"
+            "cat файл      показати текст\n"
+            "run назва     відкрити застосунок\n"
+            "ssh сервер    командний рядок іншого комп’ютера\n"
+            "clear         очистити екран\n"
+            "exit          до меню");
     } else if(!strcmp(cmd, "clear")) return SHELL_CLEAR;
     else if(!strcmp(cmd, "exit")) return SHELL_EXIT;
     else if(!strcmp(cmd, "ssh")) return SHELL_SSH;
     else if(!strcmp(cmd, "run")) {
         if(*arg) return SHELL_RUN;
-        out("Напиши имя: run console");
+        out("Напиши назву: run console");
     } else if(!strcmp(cmd, "ls") || !strcmp(cmd, "cat")) {
-        if(!card) out("Нет карты памяти");
-        else if(!full_path(card, arg, path, sizeof path)) out("Неверный путь");
+        if(!card) out("Немає карти пам’яті");
+        else if(!full_path(card, arg, path, sizeof path)) out("Неправильний шлях");
         else if(cmd[0] == 'l') list(path, out);
-        else if(!*arg) out("Напиши имя файла: cat notes/a.txt");
+        else if(!*arg) out("Напиши назву файлу: cat notes/a.txt");
         else show(path, out);
-    } else out("Нет такой команды. Список команд: help");
+    } else out("Немає такої команди. Список команд: help");
     return SHELL_DONE;
 }

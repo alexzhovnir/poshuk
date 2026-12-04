@@ -38,9 +38,9 @@ int main(void)
 {
     t.reply = reply;
     term_reset(&t);
-    put("привет\r\nмир\xE2\x94");
+    put("привіт\r\nмир\xE2\x94");
     put("\x80");                        /* a letter cut in half */
-    row("utf-8", 0, 0, "привет");
+    row("utf-8", 0, 0, "привіт");
     row("utf-8", 1, 0, "мир─");
     put("\033[2J\033[Habc\033[1;2HX\033[K");
     row("place and clear", 0, 0, "aX");

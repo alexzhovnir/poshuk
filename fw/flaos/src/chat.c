@@ -14,17 +14,17 @@ static void draw(lv_event_t *e)
 {
     lv_layer_t *l = lv_event_get_layer(e);
     if(!net_agent()) {
-        ui_text(l, &font_mid, 16, 56, LV_TEXT_ALIGN_LEFT, C_TEXT, "Нужен ключ Claude API");
-        ui_text(l, &font_ui, 16, 100, LV_TEXT_ALIGN_LEFT, C_DIM, "Создай в домашней папке файл .poisk/agent.conf с одной строкой:");
-        ui_text(l, &font_mono, 16, 134, LV_TEXT_ALIGN_LEFT, C_AMBER, "key=твой ключ");
-        ui_text(l, &font_ui, 16, 172, LV_TEXT_ALIGN_LEFT, C_DIM, "Ответы платные: их оплачивает владелец ключа.");
-        ui_hint(l, 16, ui_foot(l, C_DIM, ""), C_DIM, "Esc: в меню", LV_KEY_ESC);
+        ui_text(l, &font_mid, 16, 56, LV_TEXT_ALIGN_LEFT, C_TEXT, "Потрібен ключ Claude API");
+        ui_text(l, &font_ui, 16, 100, LV_TEXT_ALIGN_LEFT, C_DIM, "Створи в домашній папці файл .poisk/agent.conf з одним рядком:");
+        ui_text(l, &font_mono, 16, 134, LV_TEXT_ALIGN_LEFT, C_AMBER, "key=твій ключ");
+        ui_text(l, &font_ui, 16, 172, LV_TEXT_ALIGN_LEFT, C_DIM, "Відповіді платні: їх оплачує власник ключа.");
+        ui_hint(l, 16, ui_foot(l, C_DIM, ""), C_DIM, "Esc: до меню", LV_KEY_ESC);
         return;
     }
     talk_draw(l, &talk);
-    int x = 16, y = ui_foot(l, C_AMBER, error ? error : net.handle ? "Claude отвечает" : "");
-    x = ui_hint(l, x, y, C_DIM, "Enter: спросить", LV_KEY_ENTER);
-    ui_hint(l, x, y, C_DIM, "PgUp: выше", KEY_PGUP);
+    int x = 16, y = ui_foot(l, C_AMBER, error ? error : net.handle ? "Claude відповідає" : "");
+    x = ui_hint(l, x, y, C_DIM, "Enter: спитати", LV_KEY_ENTER);
+    ui_hint(l, x, y, C_DIM, "PgUp: вище", KEY_PGUP);
 }
 
 static void tick(lv_timer_t *t)

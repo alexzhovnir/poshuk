@@ -42,7 +42,7 @@ static void open(void)
     const file_t *f = &files[list.sel];
     if(!list.count) return;
     if(!f->dir) error = edit_open(dir(), f->name);
-    else if(strlen(folder) + strlen(f->name) + 2 > sizeof folder) error = "Слишком глубокая папка";
+    else if(strlen(folder) + strlen(f->name) + 2 > sizeof folder) error = "Папка лежить заглибоко";
     else {
         strcat(strcat(folder, "/"), f->name);
         list = (ui_list_t){0};
@@ -63,11 +63,11 @@ static void up(void)
 static void draw_name(lv_layer_t *l)
 {
     int y = ui_foot(l, C_AMBER, error ? error : "");
-    int x = ui_hint(l, 16, y, C_AMBER, "Новое имя:", 0);
+    int x = ui_hint(l, 16, y, C_AMBER, "Нова назва:", 0);
     ui_field(l, x, y - 2, 31, name, cursor);
     if(error) return;
     x = ui_hint(l, SCREEN_W - 270, y, C_DIM, "Enter: готово", LV_KEY_ENTER);
-    ui_hint(l, x, y, C_DIM, "Esc: отмена", LV_KEY_ESC);
+    ui_hint(l, x, y, C_DIM, "Esc: скасувати", LV_KEY_ESC);
 }
 
 static void draw(lv_event_t *e)
@@ -78,7 +78,7 @@ static void draw(lv_event_t *e)
         return;
     }
     if(!board_card() || !list.count)
-        ui_text(l, &font_mid, 16, BAR_H + 16, LV_TEXT_ALIGN_LEFT, C_TEXT, board_card() ? "Папка пустая" : "Вставь карту памяти");
+        ui_text(l, &font_mid, 16, BAR_H + 16, LV_TEXT_ALIGN_LEFT, C_TEXT, board_card() ? "Папка порожня" : "Встав карту пам’яті");
     for(int i = list.top; i < ui_list_end(&list); i++) {
         const file_t *f = &files[i];
         char s[32] = "папка";
@@ -94,19 +94,19 @@ static void draw(lv_event_t *e)
     const char *where = folder;
     while(text_letters(where, strlen(where)) > 22) where += text_step(where); /* the end of a long path */
     if(mode == DELETE) where = "";
-    int y = ui_foot(l, error ? C_AMBER : C_DIM, error ? error : more ? "Показаны не все файлы" : where), x = 16;
+    int y = ui_foot(l, error ? C_AMBER : C_DIM, error ? error : more ? "Показано не всі файли" : where), x = 16;
     if(mode == DELETE) {
-        x = ui_hint(l, x, y, C_TEXT, files[list.sel].dir ? "Удалить папку?" : "Удалить файл?", 0);
-        x = ui_hint(l, x, y, C_AMBER, "Enter: удалить", LV_KEY_ENTER);
-        ui_hint(l, x, y, C_AMBER, "Esc: оставить", LV_KEY_ESC);
+        x = ui_hint(l, x, y, C_TEXT, files[list.sel].dir ? "Видалити папку?" : "Видалити файл?", 0);
+        x = ui_hint(l, x, y, C_AMBER, "Enter: видалити", LV_KEY_ENTER);
+        ui_hint(l, x, y, C_AMBER, "Esc: залишити", LV_KEY_ESC);
         return;
     }
     if(list.count) {
-        x = ui_hint(l, x, y, C_DIM, "Enter: открыть", LV_KEY_ENTER);
-        x = ui_hint(l, x, y, C_DIM, "R: имя", 'R');
-        x = ui_hint(l, x, y, C_DIM, "Del: удалить", LV_KEY_DEL);
+        x = ui_hint(l, x, y, C_DIM, "Enter: відкрити", LV_KEY_ENTER);
+        x = ui_hint(l, x, y, C_DIM, "R: назва", 'R');
+        x = ui_hint(l, x, y, C_DIM, "Del: видалити", LV_KEY_DEL);
     }
-    ui_hint(l, x, y, C_DIM, *folder ? "Esc: назад" : "Esc: в меню", LV_KEY_ESC);
+    ui_hint(l, x, y, C_DIM, *folder ? "Esc: назад" : "Esc: до меню", LV_KEY_ESC);
 }
 
 static bool key_r(uint32_t k) /* the same key in both layouts */

@@ -71,8 +71,8 @@ static void draw(lv_event_t *e)
     lv_draw_image_dsc_init(&d);
     d.src = &image;
     lv_draw_image(l, &d, &(lv_area_t){LEFT, 0, LEFT + 2 * W - 1, 2 * H - 1});
-    static const char *const keys[] = {"X: A", "Z: B", "Enter: Start", "Пробел: Select"};
-    ui_hint(l, 12, 12, C_AMBER, "Esc: к играм", LV_KEY_ESC);
+    static const char *const keys[] = {"X: A", "Z: B", "Enter: Start", "Пробіл: Select"};
+    ui_hint(l, 12, 12, C_AMBER, "Esc: до ігор", LV_KEY_ESC);
     for(int i = 0; i < 4; i++) ui_text(l, &font_ui, SCREEN_W - 6, 12 + i * 30, LV_TEXT_ALIGN_RIGHT, C_DIM, keys[i]);
 }
 
@@ -117,13 +117,13 @@ static const char *check(const char *path)
 {
     inesheader_t h;
     FILE *f = fopen(path, "rb");
-    if(!f) return "Не открывается";
+    if(!f) return "Не відкривається";
     size_t n = fread(&h, 1, sizeof h, f);
     fseek(f, 0, SEEK_END);
     long size = ftell(f), want = 16 + (h.rom_type & ROM_FLAG_TRAINER ? 512 : 0) + h.prg_banks * 16384L + h.chr_banks * 8192L;
     fclose(f);
-    if(n < sizeof h || memcmp(h.magic, ROM_NES_MAGIC, 4) || !h.prg_banks) return "Это не игра NES";
-    return size < want ? "Файл игры неполный" : size > 0x200000 ? "Игра больше 2 МБ" : NULL;
+    if(n < sizeof h || memcmp(h.magic, ROM_NES_MAGIC, 4) || !h.prg_banks) return "Це не гра NES";
+    return size < want ? "Файл гри неповний" : size > 0x200000 ? "Гра більша за 2 МБ" : NULL;
 }
 
 const char *cart_load(const char *dir, const char *name)
@@ -138,11 +138,11 @@ const char *cart_load(const char *dir, const char *name)
     colors = nofrendo_buildpalette(NES_PALETTE_SMOOTH, 16);
     if(!pixels || !picture || !colors || !nes_init(SYS_DETECT, RATE, false, NULL)) {
         release();
-        return "Не хватает памяти";
+        return "Бракує пам’яті";
     }
     if(nes_loadfile(path) < 0) {        /* it has shut the emulator down */
         release();
-        return "Такой картридж не поддерживается";
+        return "Такий картридж не підтримується";
     }
     nes_setvidbuf(pixels);
     input_connect(1, NES_JOYPAD);

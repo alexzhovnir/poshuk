@@ -26,7 +26,7 @@ static void save(void)
         strcat(s, cards[i]);
         strcat(s, "\n");
     }
-    error = board_card() && note_save(board_card(), file, s) ? NULL : "Не сохранено";
+    error = board_card() && note_save(board_card(), file, s) ? NULL : "Не збережено";
 }
 
 static void tick(lv_timer_t *t)
@@ -50,11 +50,11 @@ static void draw(lv_event_t *e)
 {
     lv_layer_t *l = lv_event_get_layer(e);
     for(int i = list.top; i < ui_list_end(&list); i++)
-        ui_list_row(l, &list, i, C_TEXT, cards[i], now && !strcmp(cards[i], now) ? "у антенны" : "");
-    if(!count) ui_text(l, &font_mid, 16, BAR_H + 16, LV_TEXT_ALIGN_LEFT, C_TEXT, "Приложи карту к модулю");
+        ui_list_row(l, &list, i, C_TEXT, cards[i], now && !strcmp(cards[i], now) ? "біля антени" : "");
+    if(!count) ui_text(l, &font_mid, 16, BAR_H + 16, LV_TEXT_ALIGN_LEFT, C_TEXT, "Приклади картку до модуля");
     int x = 16, y = ui_foot(l, C_AMBER, error ? error : mod_note);
-    if(count) x = ui_hint(l, x, y, C_DIM, "Del: убрать из списка", LV_KEY_DEL);
-    ui_hint(l, x, y, C_DIM, "Esc: в меню", LV_KEY_ESC);
+    if(count) x = ui_hint(l, x, y, C_DIM, "Del: прибрати зі списку", LV_KEY_DEL);
+    ui_hint(l, x, y, C_DIM, "Esc: до меню", LV_KEY_ESC);
 }
 
 static void key(lv_event_t *e)

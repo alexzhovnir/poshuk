@@ -40,7 +40,7 @@ static void title(const char *path, char *out, size_t size)
     if(n >= size) n = size - 1;
     while(n && ((unsigned char)s[n] & 0xC0) == 0x80) n--; /* whole letters only */
     snprintf(out, size, "%.*s", (int)n, s);
-    if(!n) snprintf(out, size, "Пустая заметка");
+    if(!n) snprintf(out, size, "Порожня нотатка");
 }
 
 static int newer(const void *a, const void *b)
@@ -183,12 +183,12 @@ const char *file_delete(const char *dir, const char *name)
     char path[PATH];
     struct stat st;
     full(path, dir, name, "");
-    if(stat(path, &st)) return "Файл не найден";
-    if(S_ISDIR(st.st_mode)) return !rmdir(path) ? NULL : errno == ENOTEMPTY || errno == EEXIST ? "Папка не пустая" : "Не удалось удалить";
+    if(stat(path, &st)) return "Файл не знайдено";
+    if(S_ISDIR(st.st_mode)) return !rmdir(path) ? NULL : errno == ENOTEMPTY || errno == EEXIST ? "Папка не порожня" : "Не вдалося видалити";
     full(path, dir, name, TMP); /* or it would come back */
     remove(path);
     full(path, dir, name, "");
-    return remove(path) ? "Не удалось удалить" : NULL;
+    return remove(path) ? "Не вдалося видалити" : NULL;
 }
 
 const char *file_rename(const char *dir, const char *name, const char *to)
@@ -196,11 +196,11 @@ const char *file_rename(const char *dir, const char *name, const char *to)
     char path[PATH], next[PATH];
     size_t n = strlen(to);
     if(!strcmp(name, to)) return NULL;
-    if(!n || to[0] == '.' || to[0] == ' ' || to[n - 1] == ' ' || to[n - 1] == '.') return "Такое имя нельзя";
-    if(n > 120) return "Слишком длинное имя";
-    if(to[strcspn(to, "\\/:*?\"<>|")]) return "В имени нельзя \\ / : * ? \" < > |";
+    if(!n || to[0] == '.' || to[0] == ' ' || to[n - 1] == ' ' || to[n - 1] == '.') return "Така назва не підходить";
+    if(n > 120) return "Задовга назва";
+    if(to[strcspn(to, "\\/:*?\"<>|")]) return "У назві не можна \\ / : * ? \" < > |";
     full(path, dir, name, "");
     full(next, dir, to, "");
-    if(exists(next) && strcasecmp(name, to)) return "Такое имя уже есть"; /* Mac and FAT ignore the case */
-    return rename(path, next) ? "Не удалось переименовать" : NULL;
+    if(exists(next) && strcasecmp(name, to)) return "Така назва вже є"; /* Mac and FAT ignore the case */
+    return rename(path, next) ? "Не вдалося перейменувати" : NULL;
 }

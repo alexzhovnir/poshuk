@@ -15,7 +15,8 @@ zip() { mkdir "$T/x/$1" && unzip -qo "$NET/$1.zip" -d "$T/x/$1"; }
 rar() { mkdir "$T/x/$1" && python3 "$TOOLS/unrar2.py" "$(find archive/retrolib -name "$1.rar" | head -1)" "$T/x/$1"; }
 from() { i=$1 d=$T/c/$2; shift 2; mkdir -p "$d"; for f; do mtype -i "$i" "::/$f" > "$d/$f"; done; }
 
-dos() { iconv -f UTF-8 -t CP866 | sed "s/\$/$(printf '\r')/"; }
+# CP866 has no і and ґ
+dos() { sed 's/і/i/g; s/І/I/g; s/ґ/г/g; s/Ґ/Г/g' | iconv -f UTF-8 -t CP866 | sed "s/\$/$(printf '\r')/"; }
 
 mkdir "$T/c/GAMES" "$T/c/LINEWARS" "$T/c/PAINT" "$T/c/CAD" "$T/c/FOCAL" "$T/c/COMAL"
 zip games-xt; cp "$T"/x/games-xt/GAMES-XT/* "$T/c/GAMES"
@@ -41,30 +42,56 @@ from $FDD/basic.img BASIC BASIC.COM BAS.COM DEMO.BAS DEMOT.BAS
 from sw/build/dos.img WORK HELLO.COM EDIT.COM TERM.COM FETCH.COM SVCTEST.COM POISKEMM.SYS POISKUMB.SYS
 cp sw/shell/build/SHELL.COM "$T/c/WORK"
 
-# The settings of SHELL.COM with the folders of this disk and these games
-{ iconv -f CP866 -t UTF-8 sw/shell/build/SHELL.INI | tr -d '\r' | sed '/^\[Игры\]/,$d
-s/C:.DOS.BASIC.COM/C:\\BASIC\\BAS.COM/; s/C:.UTIL./C:\\WORK\\/; s/A:.HELLO/C:\\WORK\\HELLO/; s/A:.NC/C:\\NC/; s/LastDir=A:/LastDir=C:/'
-  cat <<'EOF'
-[Игры]
-Коммерсантъ|Киев, 1991|C:\KOMERS\COMERSNT.EXE|game|
-Десант|Игра Поиска|C:\POISK\DESANT.COM|game|
-Ливингстон|Игра Поиска|C:\POISK\LIV.COM|game|
-Город|Город приключений|C:\POISK\GOROD.COM|game|
-Искатель|Игра Поиска|C:\POISK\ISKATEL.COM|game|
-Кошки-мышки|Игра Поиска|C:\POISK\KM.COM|game|
-Планета|Полёт на планету|C:\POISK\PLANETA.COM|game|
-Минотавры|Minotaurs|C:\MINOTAVR\MINOTAVR.EXE|game|
-Пинбол|Metaball|C:\GAMES\METABALL.COM|game|
-Викинг|Пинбол Viking|C:\GAMES\VIKING.COM|game|
+# The settings of SHELL.COM. It finds the sections [Настройки] and [Главная] only by these Russian names
+dos > "$T/c/WORK/SHELL.INI" <<'EOF'
+; SHELL.INI - Оболонка Пошуку
+[Настройки]
+Theme=1          ; 0 своя, 1 синя, 2 ніч, 3 ЕПТ
+Bg=1             ; колір тла 0-15 (лише дозволені)
+Palette=1        ; 1 блакитний/малиновий/білий, 0 зелений/червоний/коричневий
+Click=0
+Pause=BAT        ; NO | BAT | ALL | ERR
+Ask=1            ; 1 = вікно запуску перед кожною програмою
+DosText=40       ; 40 або 80 колонок для програм DOS
+Hidden=0
+Basic=C:\BASIC\BAS.COM   ; чим запускати .BAS (файл - перший параметр)
+LastDir=C:\
+
+[Главная]
+; Підпис (до 9) | значок32 | дія | опис (до 38)
+Файли|files|@FILES|Диски, папки, запуск програм
+Програми|apps|@LIST:Програми|Твої програми з SHELL.INI
+Ігри|games|@LIST:Ігри|Ігри з SHELL.INI
+Бейсик|basic|C:\BASIC\BAS.COM|Бейсик: BASIC.COM
+Текст|text|C:\WORK\EDIT.COM|Редактор тексту: EDIT.COM
+DOS|dos|@DOS|Командний рядок, EXIT - назад
+Параметри|settings|@SETTINGS|Колір, звук, пауза, годинник
+Система|system|@SYSTEM|Пам'ять, диски, версія DOS
+
+[Програми]
+; Назва (до 30) | опис (до 30) | команда з параметрами | значок16 | позначки
+Привіт|Перевірка: HELLO.COM|C:\WORK\HELLO.COM|prog|P
+Нортон|Norton Commander|C:\NCMAIN.EXE|tool|N
+
+[Ігри]
+Комерсант|Київ, 1991|C:\KOMERS\COMERSNT.EXE|game|
+Десант|Гра Пошуку|C:\POISK\DESANT.COM|game|
+Лівінгстон|Гра Пошуку|C:\POISK\LIV.COM|game|
+Місто|Місто пригод|C:\POISK\GOROD.COM|game|
+Шукач|Гра Пошуку|C:\POISK\ISKATEL.COM|game|
+Кішки-мишки|Гра Пошуку|C:\POISK\KM.COM|game|
+Планета|Політ на планету|C:\POISK\PLANETA.COM|game|
+Мінотаври|Minotaurs|C:\MINOTAVR\MINOTAVR.EXE|game|
+Пінбол|Metaball|C:\GAMES\METABALL.COM|game|
+Вікінг|Пінбол Viking|C:\GAMES\VIKING.COM|game|
 Шашки|Chekkers|C:\GAMES\CHEKKERS.EXE|game|
-Реверси|Othello|C:\GAMES\OTHELLO.EXE|game|
-Захватчики|Clone Invader|C:\GAMES\INVADER.EXE|game|
-Зверь|Beast|C:\GAMES\BEAST.COM|game|
-Мины|Mines|C:\GAMES\MINES.EXE|game|
-Четыре в ряд|Connect 4|C:\GAMES\4ACROSS.EXE|game|
-Вильф|Wilf II|C:\GAMES\WILF.EXE|game|
+Реверсі|Othello|C:\GAMES\OTHELLO.EXE|game|
+Загарбники|Clone Invader|C:\GAMES\INVADER.EXE|game|
+Звір|Beast|C:\GAMES\BEAST.COM|game|
+Міни|Mines|C:\GAMES\MINES.EXE|game|
+Чотири в ряд|Connect 4|C:\GAMES\4ACROSS.EXE|game|
+Вільф|Wilf II|C:\GAMES\WILF.EXE|game|
 EOF
-} | dos > "$T/c/WORK/SHELL.INI"
 
 dos > "$T/c/AUTOEXEC.BAT" <<'EOF'
 @ECHO OFF
@@ -74,39 +101,39 @@ VER
 NCS
 EOF
 dos > "$T/c/NC.MNU" <<'EOF'
-F1:	Оболочка Поиска
+F1:	Оболонка Пошуку
 	shell
-F2:	Текстовый редактор
+F2:	Текстовий редактор
 	edit
 V:	Volkov Commander
 	vc
 D:	DOS Navigator
 	dn
-K:	Коммерсантъ
+K:	Комерсант
 	cd \komers
 	comersnt
 	cd \
-F3:	Рисование
+F3:	Малювання
 	cd \paint
 	pcpaint
 	cd \
-F4:	Бейсик: игры и показ
+F4:	Бейсик: ігри й показ
 	cd \basic
 	bas demo
 	cd \
-F5:	Фракталы
+F5:	Фрактали
 	cd \fract
 	fractint
 	cd \
-F6:	Чертежи в 3D
+F6:	Креслення в 3D
 	cd \cad
 	northcad
 	cd \
-1:	Пинбол
+1:	Пінбол
 	cd \games
 	metaball
 	cd \
-2:	Пинбол Viking
+2:	Пінбол Viking
 	cd \games
 	viking
 	cd \
@@ -114,11 +141,11 @@ F6:	Чертежи в 3D
 	cd \games
 	chekkers
 	cd \
-4:	Реверси
+4:	Реверсі
 	cd \games
 	othello
 	cd \
-5:	Захватчики
+5:	Загарбники
 	cd \games
 	invader
 	cd \
