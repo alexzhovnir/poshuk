@@ -8,3 +8,7 @@ fp-info-cache
 __pycache__/
 p43_check.txt
 cut.json
+fw/third_party/
+fw/flaos/build/
+fw/poisk-emu/build/
+fw/poisk-emu/ref/
