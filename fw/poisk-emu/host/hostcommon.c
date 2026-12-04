@@ -344,6 +344,63 @@ void host_run_frame(Host *h)
 
 /* ---------------- screen ---------------- */
 
+/* Characters 80h-FFh: the INT 1Fh table (0000:007C). NULL if there is none. */
+static const uint8_t *font_high(Host *h)
+{
+    static uint8_t hi[1024];
+    uint32_t off = machine_peek(h->m, 0x7C) | (machine_peek(h->m, 0x7D) << 8);
+    uint32_t seg = machine_peek(h->m, 0x7E) | (machine_peek(h->m, 0x7F) << 8);
+    uint32_t a = (seg << 4) + off, any = 0, all = 0xFF;
+    if (!(seg | off)) return NULL;
+    for (int i = 0; i < 1024; i++) {
+        hi[i] = machine_peek(h->m, (a + i) & 0xFFFFF);
+        any |= hi[i]; all &= hi[i];
+    }
+    return any && all != 0xFF ? hi : NULL;
+}
+
+/* 16 colours in text modes, as on a CGA. The Poisk shows a picture of the text
+ * (BC000) that the BIOS draws. The letters and their colours stay in B8000.
+ * A cell whose picture is not that letter (a game drew there) is left alone. */
+static void color_text(Host *h, const VideoLut *lut, uint16_t *fb)
+{
+    uint8_t p68 = machine_port68(h->m), attr, c;
+    const uint8_t *vram = machine_vram(h->m), *hi;
+    if (!(p68 & 0x40) || lut->rep == 1 || machine_peek(h->m, 0x449) > 3 || !h->font) return;
+    int cols = p68 & 0x80 ? 80 : 40, w = VID_W / cols / 8;
+    const uint8_t *text = vram + (machine_peek(h->m, 0x462) * (cols == 80 ? 0x1000 : 0x800) & 0x3FFF);
+    if (text + cols * 50 > vram + 0x4000) return;
+    hi = font_high(h);
+    for (int i = 0; i < cols * 25; i++) {
+        c = text[i * 2], attr = text[i * 2 + 1];
+        const uint8_t *f = c < 0x80 ? h->font + c * 8 : hi ? hi + (c - 0x80) * 8 : NULL;
+        if (!f) continue;
+        uint8_t diff[8];                    /* drawn ^ the letter */
+        int same = 1, inverse = 1;
+        for (int r = 0; r < 8; r++) {
+            int y = i / cols * 8 + r, x = i % cols;
+            const uint8_t *s = vram + 0x4000 + ((y & 1) << 13) + (y >> 1) * 80;
+            unsigned g = s[x];
+            if (cols == 40) {               /* 2 bits per dot, dot 0 is always background */
+                unsigned d = (unsigned)s[x * 2] << 8 | s[x * 2 + 1];
+                g = 0;
+                for (int b = 0; b < 8; b++) g |= ((d >> (14 - 2 * b) & 3) != d >> 14) ? 0x80u >> b : 0;
+            }
+            diff[r] = (uint8_t)((g ^ f[r]) & 0x7F);
+            if (r < 6) same &= !diff[r], inverse &= diff[r] == 0x7F;
+        }
+        if (!same && !inverse) continue;
+        uint16_t bg = attr & 0x70 ? lut->pal[attr >> 4 & 7] : lut->px[0][0], fg = lut->pal[attr & 15];
+        if (attr & 0x80 && h->frame / 16 & 1) fg = bg;      /* blinks */
+        for (int r = 0; r < 8; r++) {
+            uint16_t *o = fb + (i / cols * 8 + r) * 2 * VID_W + i % cols * 8 * w;
+            uint8_t ink = r > 5 && diff[r] != (inverse ? 0x7F : 0) ? 0xFF : f[r];   /* cursor */
+            if (c >= 0xB3 && c < 0xE0) ink |= (ink & 0x40) << 1;    /* frames without gaps */
+            for (int b = 0; b < 8 * w; b++) o[b] = o[b + VID_W] = ink & 0x80 >> b / w ? fg : bg;
+        }
+    }
+}
+
 void host_render(Host *h, VideoLut *lut, uint16_t *fb)
 {
     uint8_t p68 = machine_port68(h->m), p6a = machine_port6a(h->m);
@@ -358,6 +415,7 @@ void host_render(Host *h, VideoLut *lut, uint16_t *fb)
         video_render_line(lut, vram, p68, y, o);
         memcpy(o + VID_W, o, VID_W * sizeof *o);
     }
+    if (!h->o.no_xv) color_text(h, lut, fb);
 }
 
 int host_save_ppm(const char *path, const uint16_t *fb)
@@ -494,19 +552,6 @@ done:
 size_t host_screen_text(Host *h, char *out, size_t n)
 {
     if (machine_xv(h->m) & XV_HD) { if (n) out[0] = 0; return 0; }   /* HD: no text layout */
-    /* Chars 80h-FFh: the INT 1Fh table (0000:007C). */
-    static uint8_t hi[1024];
-    const uint8_t *phi = NULL;
-    uint32_t off = machine_peek(h->m, 0x7C) | (machine_peek(h->m, 0x7D) << 8);
-    uint32_t seg = machine_peek(h->m, 0x7E) | (machine_peek(h->m, 0x7F) << 8);
-    if (seg | off) {
-        uint32_t a = (seg << 4) + off, any = 0, all = 0xFF;
-        for (int i = 0; i < 1024; i++) {
-            hi[i] = machine_peek(h->m, (a + i) & 0xFFFFF);
-            any |= hi[i]; all &= hi[i];
-        }
-        if (any && all != 0xFF) phi = hi;
-    }
     return screen_text_decode(machine_vram(h->m), machine_port68(h->m), machine_port6a(h->m),
-                              h->font, phi, out, n);
+                              h->font, font_high(h), out, n);
 }

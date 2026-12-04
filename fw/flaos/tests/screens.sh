@@ -41,6 +41,7 @@ shot d-nobios "$DOS" $C
 make -s card P=$C/poisk
 if [ -f $C/poisk/hdd.img ]; then
     REST=700 shot d-boot "$DOS" $C
+    python3 -c 'import sys; d = open("build/shots/d-boot.ppm", "rb").read()[-1152000:]; p = [d[i:i + 3] for i in range(0, len(d), 3)]; sys.exit(sum(c[2] > 150 and c[0] + c[1] < 20 for c in p) < 20000)' || { echo "colours of DOS: FAILED"; exit 1; } # blue panels
     shot d-back "$DOS$(click 30 20)" $C
     shot d-hint "$DOS$(click 120 460)" $C
 fi
