@@ -18,7 +18,7 @@ h1,h2{font-family:var(--fd);font-weight:600;line-height:1.08;margin:0;text-wrap:
 h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(22px,2.2vw,26px);margin-bottom:14px}
 p{margin:0}a{color:var(--ter)}
 :focus-visible{outline:3px solid var(--ter);outline-offset:3px}
-.w{max-width:1440px;margin:auto;padding-inline:max(3vw,16px)}
+.w{max-width:1240px;margin:auto;padding-inline:max(4vw,16px)}
 /* кнопка-клавіша */
 button{font:inherit;font-size:15px;color:var(--ink);background:var(--key);border:0;border-radius:6px;box-shadow:0 3px 0 var(--frame);padding:8px 14px;min-height:44px;cursor:pointer;transition:transform .08s,box-shadow .08s}
 button:hover{background:#fff}
@@ -39,7 +39,7 @@ header{background:repeating-linear-gradient(var(--case) 0 9px,var(--rib) 9px 11p
 .ver button{text-align:left;padding:10px 18px 12px;line-height:1.25;border-radius:7px;box-shadow:0 4px 0 var(--frame);font-size:14px}
 .ver button[aria-pressed=true]{box-shadow:0 4px 0 #4f2e26}
 .ver b{display:block;font:600 24px/1.2 var(--fd);white-space:nowrap;margin-top:2px}
-.story{display:grid;grid-template-columns:minmax(300px,.8fr) minmax(0,1.45fr);gap:0 40px;border-top:2px solid var(--rib)}
+.story{display:grid;grid-template-columns:minmax(300px,.8fr) minmax(0,1.45fr);gap:0 40px;padding-top:2px;background:linear-gradient(var(--rib),var(--rib)) top/100% 2px no-repeat content-box}
 .steps{padding-bottom:30vh}
 .step{min-height:78vh;display:flex;flex-direction:column;justify-content:center;padding-block:40px}
 .step>div{background:var(--key);border-radius:8px;padding:22px 24px 24px;box-shadow:0 4px 0 var(--frame);transition:opacity .3s}
@@ -91,6 +91,7 @@ td+td{padding-left:12px}
 .low ul{margin:0;padding-left:20px}.low li{margin-bottom:8px;max-width:64ch}.low li::marker{color:var(--ter)}
 footer{background:repeating-linear-gradient(var(--case) 0 9px,var(--rib) 9px 11px);height:44px}
 @media(max-width:860px){
+ canvas{touch-action:pan-y}
  .top,.cost>.w{grid-template-columns:minmax(0,1fr)}.top .hint{text-align:left}.sumbox{position:static}
  .story{display:flex;flex-direction:column-reverse}
  .scene{height:54vh;height:54svh;padding-block:8px;z-index:2;background:var(--case)}
@@ -239,13 +240,15 @@ const bin=atob($('#mesh').textContent.trim()),u8=new Uint8Array(bin.length);for(
 const buf=await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 const T=THREE,stage=$('#stage'),cv=$('#gl');
 const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
-R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.9;R.localClippingEnabled=true;R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.9;R.localClippingEnabled=true;R.setPixelRatio(Math.min(devicePixelRatio,1.5));
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(28,1,20,3000);cam.up.set(0,0,1);
 scene.environment=new T.PMREMGenerator(R).fromScene(new T.RoomEnvironment(),.04).texture;
 const sun=new T.DirectionalLight(0xfff4e6,.8);sun.position.set(-150,-60,320);scene.add(sun);
 const low=new T.DirectionalLight(0xe8eeff,.55);low.position.set(150,80,-320);scene.add(low);
 const root=new T.Group();root.position.set(-55,-76.75,-6.5);scene.add(root);
-const oc=new T.OrbitControls(cam,cv);oc.enablePan=false;oc.minDistance=120;oc.maxDistance=900;
+const oc=new T.OrbitControls(cam,cv);oc.enablePan=false;oc.enableZoom=false;oc.minDistance=120;oc.maxDistance=900;
+// колесо гортає сторінку; масштаб лише щипком на тачпаді або з Ctrl
+cv.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();tw=null;const o=cam.position.clone().sub(oc.target),l=Math.min(900,Math.max(120,o.length()*Math.exp(e.deltaY*.01)));cam.position.copy(oc.target).add(o.setLength(l));oc.update();draw();},{passive:false});
 const clip=new T.Plane(new T.Vector3(-1,0,0),999);
 const col=h=>new T.Color(h).convertSRGBToLinear();
 const mat=(h,rough=.6,o={})=>new T.MeshStandardMaterial({color:col(h),roughness:rough,metalness:0,side:T.DoubleSide,clippingPlanes:[clip],envMapIntensity:.62,...o});
@@ -386,8 +389,13 @@ function hit(e){const b=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clien
   return ray.intersectObjects(all).find(h=>clip.distanceToPoint(h.point)>=0&&!(h.object.material.opacity<.6));}
 const tip=$('#tip');let down=null;
 cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];tip.hidden=true;});
-cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')return;const h=hit(e),n=h&&h.object.userData.name;tip.hidden=!n;if(!n)return;tip.textContent=n;const b=stage.getBoundingClientRect();tip.style.transform=`translate(${Math.min(e.clientX-b.left+14,W-tip.offsetWidth-8)}px,${Math.min(e.clientY-b.top+14,H-36)}px)`;});
+// назва деталі під мишею: не частіше за кадр і не під час руху камери
+let hov=null,hreq=0;
+const hover=()=>{hreq=0;const e=hov;if(!e||tw)return;const h=hit(e),n=h&&h.object.userData.name;tip.hidden=!n;if(!n)return;tip.textContent=n;const b=stage.getBoundingClientRect();tip.style.transform=`translate(${Math.min(e.clientX-b.left+14,W-tip.offsetWidth-8)}px,${Math.min(e.clientY-b.top+14,H-36)}px)`;};
+cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch'){tip.hidden=true;return;}hov=e;if(!hreq)hreq=requestAnimationFrame(hover);});
 cv.addEventListener('pointerleave',()=>tip.hidden=true);
+// телефон забрав жест на гортання: відпускаємо обертання
+cv.addEventListener('pointercancel',e=>document.dispatchEvent(new PointerEvent('pointerup',{pointerId:e.pointerId,pointerType:e.pointerType,clientX:e.clientX,clientY:e.clientY})));
 cv.addEventListener('pointerup',e=>{
   if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const h=hit(e);if(!h)return;
   if(L.keys.children.includes(h.object)){const p=L.keys.worldToLocal(h.point.clone());if(p.y>51)return;
