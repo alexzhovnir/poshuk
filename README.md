@@ -2,9 +2,9 @@
 
 Кишеньковий DOS-комп’ютер за мотивами київського Пошуку-1 1989 року. Екран зверху, ігрові кнопки посередині, клавіатура знизу. Своя плата до 10 × 10 см, усе паяється звичайним паяльником.
 
-*A pocket DOS computer inspired by the Kyiv-made Poshuk-1 of 1989. The [site](http://poshuk.pp.ua/#en) is also in English.*
+*A pocket DOS computer inspired by the Kyiv-made Poshuk-1 of 1989. The [site](https://poshuk.pp.ua/#en) is also in English.*
 
-**[Сайт](http://poshuk.pp.ua/)** · **[3D-модель і кошторис](http://poshuk.pp.ua/3d/)**
+**[Сайт](https://poshuk.pp.ua/)** · **[3D-модель і кошторис](https://poshuk.pp.ua/3d/)**
 
 ![Спереду](case/renders/p43_front.png)
 
