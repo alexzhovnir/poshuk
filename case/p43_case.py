@@ -27,6 +27,25 @@ def cyl(d, x, y, z0, z1):
     return Part.makeCylinder(d / 2, z1 - z0, V(x, y, z0))
 
 
+def stad(u0, v0, L, Hh, axis, at):
+    """Контур-стадіон (пігулка) у площині стінки: axis 'y' — передня/задня стінка (u=x, v=z), 'x' — бокова (u=y, v=z)."""
+    r, a = Hh / 2, L / 2 - Hh / 2
+    p = (lambda u, v: V(u0 + u, at, v0 + v)) if axis == "y" else (lambda u, v: V(at, u0 + u, v0 + v))
+    e = [Part.LineSegment(p(-a, -r), p(a, -r)), Part.Arc(p(a, -r), p(a + r, 0), p(a, r)),
+         Part.LineSegment(p(a, r), p(-a, r)), Part.Arc(p(-a, r), p(-a - r, 0), p(-a, -r))]
+    return Part.Wire([x.toShape() for x in e])
+
+
+def pill(u0, v0, L, Hh, axis, a0, a1, ch=0.0):
+    """Отвір-пігулка від a0 до a1 уздовж нормалі стінки; ch — фаска на краю a0 (зовнішня грань)."""
+    n = V(0, 1, 0) if axis == "y" else V(1, 0, 0)
+    s = Part.Face(stad(u0, v0, L, Hh, axis, a0)).extrude(n * (a1 - a0))
+    if ch:
+        d = 1 if a1 > a0 else -1
+        s = s.fuse(Part.makeLoft([stad(u0, v0, L + 2 * ch, Hh + 2 * ch, axis, a0 - d * 0.01), stad(u0, v0, L, Hh, axis, a0 + d * ch)], True))
+    return s
+
+
 def text(s, size, x, y, z, font="Arial Bold.ttf", center=True):
     f = [Part.makeFace(w, "Part::FaceMakerBullseye") for w in Part.makeWireString(s, FONT + font, size, 0) if w]
     if not f:
@@ -80,7 +99,7 @@ SCREWS = [(3.55, 14.0), (W - 3.55, 14.0), (3.55, 72.4), (W - 3.55, 72.4)]
 for x, y in SCREWS:
     bottom = bottom.fuse(cyl(3.7, x, y, FLOOR - 0.1, PT))
 busy = [(a[0], a[1], a[2], a[3]) for k in boards.values() for p in k for a in (p["body"], p["pads"]) if a and (p["bottom"] or p["pth"])]
-busy += [(11.5, 56, 33.5, 74), (W - 33.5, 56, W - 11.5, 74), (6, 75.8, 33, 82.6), (77, 75.8, 104, 82.6), (63, 0, 70, 7), (8.5, 47, 16.5, 55)]
+busy += [(11.5, 56, 33.5, 74), (W - 33.5, 56, W - 11.5, 74), (6, 75.8, 33, 82.6), (77, 75.8, 104, 82.6), (63, 0, 70, 7), (90, 21, 101, 32)]
 grid = [(x / 2, y / 2) for x in range(16, 208) for y in range(9, 199)
         if not any(a - 1.8 < x / 2 < c + 1.8 and b - 1.8 < y / 2 < d + 1.8 for a, b, c, d in busy) and all((x / 2 - a) ** 2 + (y / 2 - b) ** 2 > 30 for a, b in SCREWS)]
 posts = [(x, y) for x, y in SCREWS]
@@ -110,19 +129,30 @@ for cx in (22.5, W - 22.5):                                                   # 
     bottom = bottom.fuse(cyl(3.4, cx, 64.0, FLOOR - 0.1, PZ - 1.55))
     pads.append(t)
 # USB-C по центру знизу: зовні стінка тонша, штекер дістає
-bottom = bottom.cut(box(48.4, -1, 61.6, 1.25, -1, 7.0)).cut(box(50.2, 0, 59.8, 2.2, PZ - 3.4, PZ + 0.1))
+UZ = PZ - 1.6                                                                  # вісь гнізда: корпус 8,94 × 3,26 мм
+bottom = bottom.cut(pill(55.0, UZ, 12.4, 6.0, "y", 0.0, 0.6, 0.3))            # неглибока пігулка під литий штекер
+bottom = bottom.cut(pill(55.0, UZ, 9.5, 3.85, "y", 0.6, 1.0, 0.2))            # отвір по гнізду, зазор 0,3 мм
+bottom = bottom.cut(pill(55.0, UZ, 10.0, 4.4, "y", 1.0, 2.4))                 # зсередини: місце для корпусу гнізда
 # правий бік: картка й вимикач, навпроти них виїмки під палець
 CY, KY = 42.5, 26.0
 bottom = bottom.cut(box(W - WALL - 0.1, CY - 9, W - WALL + 0.4, CY + 9, FLOOR, B + 0.1))
-bottom = bottom.cut(box(W - 0.7, CY - 7, W + 1, CY + 7, -1, 5.6)).cut(box(W - 4, CY - 6.1, W + 1, CY + 6.1, PZ - 2.1, PZ - 0.1))
+SDZ = PZ - 1.0                                                                 # щілина картки TF-01A
+bottom = bottom.cut(pill(CY, SDZ, 16.0, 5.4, "x", W, W - 1.0, 0.4))            # виїмка під ніготь
+bottom = bottom.cut(pill(CY, SDZ, 12.4, 1.9, "x", W - 1.0, W - 4.0, 0.25))     # щілина 12,4 × 1,9: картка 11 × 0,7
 bottom = bottom.fuse(box(105.95, KY - 7.6, W - WALL + 0.1, KY + 7.6, FLOOR - 0.1, 8.0))
-bottom = bottom.cut(rbox(W - 2.8, KY - 6.2, W + 5, KY + 6.2, -1, 6.6, 1.0)).cut(box(105.9, KY - 3.6, W - 2, KY + 3.6, PZ - 1.7, PZ + 0.1)).cut(box(105.9, KY - 3.6, W - 2.7, KY + 3.6, PZ, 8.1))
-bottom = bottom.cut(cyl(1.6, 66.5, 4.5, -1, 3))                                # світло заряджання
+SWZ = PZ - 0.7                                                                 # важіль MSK12C02: 1,3 мм, хід 1,5 мм
+bottom = bottom.cut(pill(KY, SWZ, 8.4, 3.4, "x", W, W - 2.8, 0.3))             # заглиблення: важіль на 0,5 мм нижче дна
+bottom = bottom.cut(pill(KY, SWZ, 3.6, 1.8, "x", W - 2.8, 105.9))              # щілина під важіль
+bottom = bottom.cut(box(105.9, KY - 3.6, 106.8, KY + 3.6, PZ - 1.7, PZ + 0.1))   # зсередини: місце для корпусу
+bottom = bottom.cut(cyl(1.4, 66.5, 4.5, -1, 3)).cut(Part.makeCone(1.0, 0.7, 0.3, V(66.5, 4.5, 0)))   # світло заряджання з фаскою
 for y in (23.0, 30.0):                                                        # BOOT і RESET: натискаються ззаду кінчиком ручки
-    bottom = bottom.cut(cyl(4.6, 11.5, y, -1, 3)).cut(Part.makeCone(3.1, 2.3, 0.8, V(11.5, y, 0)))
-for i in (-1, 0, 1):
-    for j in (-1, 0, 1):
-        bottom = bottom.cut(cyl(1.3, 12.5 + 2.6 * i, 51 + 2.6 * j, -1, 3))      # звук
+    bottom = bottom.cut(cyl(4.6, 14.5, y, -1, 3)).cut(Part.makeCone(3.1, 2.3, 0.8, V(14.5, y, 0)))
+import math
+for r, n in ((0, 1), (2.1, 6), (4.2, 12)):                                    # звук: 19 отворів колами, дзеркально до BOOT і RESET
+    for k in range(n):
+        a = 2 * math.pi * k / n + (math.pi / n if n == 12 else 0)
+        x, y = 95.5 + r * math.cos(a), 26.5 + r * math.sin(a)
+        bottom = bottom.cut(cyl(1.0, x, y, -1, 3)).cut(Part.makeCone(0.75, 0.5, 0.25, V(x, y, 0)))
 for a in ("U1", "J4"):                                                         # модуль P4 і роз’єм батареї: стінка тонша на 0.4 мм
     x0, y0, x1, y1 = next(p["body"] for p in boards["parts"] if p["ref"] == a)
     bottom = bottom.cut(box(x0 - 0.4, y0 - 0.4, x1 + 0.4, y1 + 0.4, FLOOR - 0.4, FLOOR + 0.01))
@@ -203,7 +233,7 @@ for n, x in (("SELECT", 47.5), ("START", 62.5)):
 LOGO = [(0, "M0 36V0H46Q56 0 56 10V31Q56 36 51 36H31V13H25V36Z"), (60.5, "M0 10Q0 0 10 0H46Q56 0 56 10V26Q56 36 46 36H10Q0 36 0 26ZM25 12V24H31V12Z"),
         (121, "M0 0H20V23H25.5V0H44.5V23H50V0H70V36H10Q0 36 0 26Z"), (195.5, "M0 0H25V14H31V0H56V26Q56 36 46 36H2V27H31V22H10Q0 22 0 12Z"),
         (256, "M0 0H25V12H31V0H56V9L47 18L56 27V36H31V24H25V36H0Z"), (0, "M0 43H312V46H0ZM0 49.5H312V52.5H0ZM0 56H312V59H0Z")]
-LX, LY, LW, LH = AX - 0.6, 80.7, 33.0, 7.2
+LX, LY, LW, LH = W / 2 - 16.5, 76.7, 33.0, 7.2                       # по центру: між екраном і SELECT/START
 top = top.cut(rbox(LX - 0.1, LY - 0.1, LX + LW + 0.1, LY + LH + 0.1, H - 0.3, H + 1, 1.1))
 badge = rbox(LX, LY, LX + LW, LY + LH, H - 0.3, H + 0.1, 1.0)
 
