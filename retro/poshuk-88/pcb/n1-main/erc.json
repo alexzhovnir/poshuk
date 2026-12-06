@@ -1,0 +1,394 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-29T12:49:33",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning"
+    ],
+    "kicad_version": "10.0.8",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/6f1c0a2e-1111-4a5b-9c00-000000000001",
+            "violations": [
+                {
+                    "description": "Symbol 'TLV62569DBV' doesn't match copy in library 'Regulator_Switching'",
+                    "items": [
+                        {
+                            "description": "Symbol DA5 [TLV62569DBV]",
+                            "pos": {
+                                "x": 187.96,
+                                "y": 33.02
+                            },
+                            "uuid": "fe6109d2-72ec-4ec3-b21c-77eb2e2e1798"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol 'RP2350_Stamp' doesn't match copy in library 'RP2xxx_Stamp'",
+                    "items": [
+                        {
+                            "description": "Symbol A1 [RP2350_Stamp]",
+                            "pos": {
+                                "x": 63.5,
+                                "y": 73.66
+                            },
+                            "uuid": "7ccf1163-333b-4b48-8223-3fc3c47958c1"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol 'PAM8302AAS' doesn't match copy in library 'Amplifier_Audio'",
+                    "items": [
+                        {
+                            "description": "Symbol DA9 [PAM8302AAS]",
+                            "pos": {
+                                "x": 170.18,
+                                "y": 66.04
+                            },
+                            "uuid": "965964ea-27c6-4b16-860d-c4197ca536cc"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol 'USBLC6-2SC6' doesn't match copy in library 'Power_Protection'",
+                    "items": [
+                        {
+                            "description": "Symbol DA1 [USBLC6-2SC6]",
+                            "pos": {
+                                "x": 116.84,
+                                "y": 45.72
+                            },
+                            "uuid": "e1b06870-9c31-4ca2-a32b-321defb73486"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol 'AO3401A' doesn't match copy in library 'Transistor_FET'",
+                    "items": [
+                        {
+                            "description": "Symbol VT1 [AO3401A]",
+                            "pos": {
+                                "x": 254.0,
+                                "y": 66.04
+                            },
+                            "uuid": "77f7480f-676c-4d20-86a5-af92342fc89a"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                }
+            ]
+        },
+        {
+            "path": "/Процессор V40, защёлка, такт/",
+            "uuid_path": "/6f1c0a2e-1111-4a5b-9c00-000000000001/1306fdce-9f4c-5579-b34b-5a2ecac32755",
+            "violations": []
+        },
+        {
+            "path": "/Память: ОЗУ 1 МБ и BIOS/",
+            "uuid_path": "/6f1c0a2e-1111-4a5b-9c00-000000000001/5a911192-8a5f-57c4-aca6-95f75e48b11a",
+            "violations": []
+        },
+        {
+            "path": "/Порты 82C55 и клавиатура/",
+            "uuid_path": "/6f1c0a2e-1111-4a5b-9c00-000000000001/d2ad99b1-265c-5f06-a9b4-f68806d2f5fe",
+            "violations": []
+        },
+        {
+            "path": "/CPLD системы, генератор 15 МГц, отладка/",
+            "uuid_path": "/6f1c0a2e-1111-4a5b-9c00-000000000001/36f4e785-709d-5cb3-a415-a743d2466484",
+            "violations": []
+        },
+        {
+            "path": "/Видео: CPLD, видеопамять, экран/",
+            "uuid_path": "/6f1c0a2e-1111-4a5b-9c00-000000000001/93bcb26a-5372-5f6d-b2f8-37c4399ba1cf",
+            "violations": [
+                {
+                    "description": "Pins of type Bidirectional and Power output are connected",
+                    "items": [
+                        {
+                            "description": "Symbol DD17 Pin 5 [A4, Bidirectional, Line]",
+                            "pos": {
+                                "x": 238.76,
+                                "y": 71.12
+                            },
+                            "uuid": "f4559746-c9c3-441f-8065-f6a205a414a9"
+                        },
+                        {
+                            "description": "Symbol #FLG01 Pin 1 [Power output, Line]",
+                            "pos": {
+                                "x": 33.02,
+                                "y": 340.36
+                            },
+                            "uuid": "e15a58a8-4962-419e-9443-a042c3769101"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Bidirectional and Power output are connected",
+                    "items": [
+                        {
+                            "description": "Symbol DD17 Pin 6 [A5, Bidirectional, Line]",
+                            "pos": {
+                                "x": 238.76,
+                                "y": 73.66
+                            },
+                            "uuid": "47f68f6f-2bab-440a-adb8-d68265b2a43c"
+                        },
+                        {
+                            "description": "Symbol #FLG01 Pin 1 [Power output, Line]",
+                            "pos": {
+                                "x": 33.02,
+                                "y": 340.36
+                            },
+                            "uuid": "e15a58a8-4962-419e-9443-a042c3769101"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Bidirectional and Power output are connected",
+                    "items": [
+                        {
+                            "description": "Symbol DD17 Pin 7 [A6, Bidirectional, Line]",
+                            "pos": {
+                                "x": 238.76,
+                                "y": 76.2
+                            },
+                            "uuid": "bc0fac85-4e49-4e35-bbda-fe0b7b3a8c63"
+                        },
+                        {
+                            "description": "Symbol #FLG01 Pin 1 [Power output, Line]",
+                            "pos": {
+                                "x": 33.02,
+                                "y": 340.36
+                            },
+                            "uuid": "e15a58a8-4962-419e-9443-a042c3769101"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Bidirectional and Power output are connected",
+                    "items": [
+                        {
+                            "description": "Symbol DD17 Pin 8 [A7, Bidirectional, Line]",
+                            "pos": {
+                                "x": 238.76,
+                                "y": 78.74
+                            },
+                            "uuid": "30dc083e-65ed-4cb3-9863-a255747f3482"
+                        },
+                        {
+                            "description": "Symbol #FLG01 Pin 1 [Power output, Line]",
+                            "pos": {
+                                "x": 33.02,
+                                "y": 340.36
+                            },
+                            "uuid": "e15a58a8-4962-419e-9443-a042c3769101"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Bidirectional and Power output are connected",
+                    "items": [
+                        {
+                            "description": "Symbol DD17 Pin 9 [A8, Bidirectional, Line]",
+                            "pos": {
+                                "x": 238.76,
+                                "y": 81.28
+                            },
+                            "uuid": "8e5c6926-0e90-4ea8-8fbe-5eb964352e88"
+                        },
+                        {
+                            "description": "Symbol #FLG01 Pin 1 [Power output, Line]",
+                            "pos": {
+                                "x": 33.02,
+                                "y": 340.36
+                            },
+                            "uuid": "e15a58a8-4962-419e-9443-a042c3769101"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                }
+            ]
+        },
+        {
+            "path": "/RP2350, диск и карты программ/",
+            "uuid_path": "/6f1c0a2e-1111-4a5b-9c00-000000000001/bd7646c8-0eef-5a80-a242-bf8364881eb4",
+            "violations": [
+                {
+                    "description": "Pins of type Bidirectional and Power output are connected",
+                    "items": [
+                        {
+                            "description": "Symbol DD9 Pin 5 [A4, Bidirectional, Line]",
+                            "pos": {
+                                "x": 160.02,
+                                "y": 81.28
+                            },
+                            "uuid": "5113a99b-da90-4ea4-86be-92e55b1dd18f"
+                        },
+                        {
+                            "description": "Symbol #FLG01 Pin 1 [Power output, Line]",
+                            "pos": {
+                                "x": 33.02,
+                                "y": 340.36
+                            },
+                            "uuid": "e15a58a8-4962-419e-9443-a042c3769101"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Bidirectional and Power output are connected",
+                    "items": [
+                        {
+                            "description": "Symbol DD9 Pin 6 [A5, Bidirectional, Line]",
+                            "pos": {
+                                "x": 160.02,
+                                "y": 83.82
+                            },
+                            "uuid": "bfa7b5e1-20de-4c8d-943a-8998bbd6e71d"
+                        },
+                        {
+                            "description": "Symbol #FLG01 Pin 1 [Power output, Line]",
+                            "pos": {
+                                "x": 33.02,
+                                "y": 340.36
+                            },
+                            "uuid": "e15a58a8-4962-419e-9443-a042c3769101"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Bidirectional and Power output are connected",
+                    "items": [
+                        {
+                            "description": "Symbol DD9 Pin 7 [A6, Bidirectional, Line]",
+                            "pos": {
+                                "x": 160.02,
+                                "y": 86.36
+                            },
+                            "uuid": "2d333c0f-41ce-44fc-bafc-c1bbc20e09e2"
+                        },
+                        {
+                            "description": "Symbol #FLG01 Pin 1 [Power output, Line]",
+                            "pos": {
+                                "x": 33.02,
+                                "y": 340.36
+                            },
+                            "uuid": "e15a58a8-4962-419e-9443-a042c3769101"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Bidirectional and Power output are connected",
+                    "items": [
+                        {
+                            "description": "Symbol DD9 Pin 8 [A7, Bidirectional, Line]",
+                            "pos": {
+                                "x": 160.02,
+                                "y": 88.9
+                            },
+                            "uuid": "15869bc9-87a6-4cf1-8877-d6e3f84d36db"
+                        },
+                        {
+                            "description": "Symbol #FLG01 Pin 1 [Power output, Line]",
+                            "pos": {
+                                "x": 33.02,
+                                "y": 340.36
+                            },
+                            "uuid": "e15a58a8-4962-419e-9443-a042c3769101"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Bidirectional and Power output are connected",
+                    "items": [
+                        {
+                            "description": "Symbol DD9 Pin 9 [A8, Bidirectional, Line]",
+                            "pos": {
+                                "x": 160.02,
+                                "y": 91.44
+                            },
+                            "uuid": "e1dadbb3-6c9c-4571-bd3c-b1b9dd049f0a"
+                        },
+                        {
+                            "description": "Symbol #FLG01 Pin 1 [Power output, Line]",
+                            "pos": {
+                                "x": 33.02,
+                                "y": 340.36
+                            },
+                            "uuid": "e15a58a8-4962-419e-9443-a042c3769101"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                }
+            ]
+        },
+        {
+            "path": "/Модули X1–X6 и Wi-Fi/Bluetooth/",
+            "uuid_path": "/6f1c0a2e-1111-4a5b-9c00-000000000001/35cb98e0-0641-5d6b-bd55-f287e3d5b5be",
+            "violations": []
+        },
+        {
+            "path": "/USB-C, заряд, питание системы/",
+            "uuid_path": "/6f1c0a2e-1111-4a5b-9c00-000000000001/75ed04a6-d680-5371-8998-ca23843c2b9e",
+            "violations": []
+        },
+        {
+            "path": "/Стабилизаторы 5 В и 3.3 В, сброс, часы/",
+            "uuid_path": "/6f1c0a2e-1111-4a5b-9c00-000000000001/434e8116-fdda-5c6e-9cdf-fbfa33f4cbd8",
+            "violations": []
+        },
+        {
+            "path": "/Подсветка экрана, звук, индикаторы/",
+            "uuid_path": "/6f1c0a2e-1111-4a5b-9c00-000000000001/dcf55823-9a29-5145-b639-c8a6dcf01ad5",
+            "violations": []
+        }
+    ],
+    "source": "poisk-n1.kicad_sch"
+}
