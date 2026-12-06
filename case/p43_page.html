@@ -18,7 +18,7 @@ h1,h2{font-family:var(--fd);font-weight:600;line-height:1.08;margin:0;text-wrap:
 h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(22px,2.2vw,26px);margin-bottom:14px}
 p{margin:0}a{color:var(--ter)}
 :focus-visible{outline:3px solid var(--ter);outline-offset:3px}
-.w{max-width:1240px;margin:auto;padding-inline:max(4vw,16px)}
+.w{max-width:1440px;margin:auto;padding-inline:max(3vw,16px)}
 /* кнопка-клавіша */
 button{font:inherit;font-size:15px;color:var(--ink);background:var(--key);border:0;border-radius:6px;box-shadow:0 3px 0 var(--frame);padding:8px 14px;min-height:44px;cursor:pointer;transition:transform .08s,box-shadow .08s}
 button:hover{background:#fff}
@@ -345,7 +345,7 @@ function frame(){
     const q=new T.Quaternion().slerp(tw.q,k),dir=tw.a.clone().applyQuaternion(q);
     oc.target.lerpVectors(tw.g0,tw.g1,k);cam.position.copy(dir.multiplyScalar(tw.d0+(tw.d1-tw.d0)*k)).add(oc.target);
     $('#ex').value=tw.e0+(tw.e1-tw.e0)*k;explode(1);oc.update();
-    if(k0<1)req=requestAnimationFrame(frame);else tw=null;}
+    if(k0<1){if(!req)req=requestAnimationFrame(frame);}else tw=null;} // oc.update() вже міг попросити кадр: другий не потрібен
   R.render(scene,cam);
   const under=cam.position.z<0;
   for(const[r,e]of labels){
@@ -421,7 +421,7 @@ const STEP={
 const step=n=>{oc.enabled=true;if(n!=='inside')opac(0);$('#cut').value=0;clip.constant=999;STEP[n]();};
 oc.addEventListener('start',()=>{tw=null;});
 size();setVer();tube();view('front',1);$('#load').remove();
-window.p43={view,type,look,ver:setVer,step};
+window.p43={view,type,look,ver:setVer,step,info:()=>({calls:R.info.render.calls,tri:R.info.render.triangles,progs:R.info.programs.length,meshes:(()=>{let n=0;scene.traverse(o=>{if(o.isMesh)n++});return n})()})};
 if(window.want&&window.want!=='front')step(window.want);
 }
 start().catch(e=>{$('#load').textContent=t('Модель не завантажилася')+': '+e.message;});
